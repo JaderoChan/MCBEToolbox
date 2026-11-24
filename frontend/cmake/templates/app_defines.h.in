@@ -6,6 +6,7 @@
 
 #define APP_ORGANIZATION            "@APP_ORGANIZATION@"
 #define APP_ORGANIZATION_DOMAIN     "@APP_ORGANIZATION_DOMAIN@"
+#define APP_PACKAGE_NAME            "@APP_PACKAGE_NAME@"
 #define APP_TITLE                   "@APP_TITLE@"
 #define APP_VERSION_MAJOR           @APP_VERSION_MAJOR@
 #define APP_VERSION_MINOR           @APP_VERSION_MINOR@
@@ -16,7 +17,7 @@
 #define APP_COPYRIGHT_TEXT          "@APP_COPYRIGHT_TEXT@"
 #define APP_GITHUB_URL              "@APP_GITHUB_URL@"
 
-#define APP_LANGMAP_FILEPATH        "languages/language_mapping.json"
+#define APP_LANGMAP_FILEPATH        ":/languages/language_mapping.json"
 #define APP_BLOCK_ENTRIES_FILEPATH  "data/block_entries.json"
 #define APP_BLOCK_TEXTURES_DIRPATH  "data/textures"
 

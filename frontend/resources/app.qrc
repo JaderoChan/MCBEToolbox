@@ -26,5 +26,8 @@
         <file>icons/app/email_light.svg</file>
         <file>icons/app/email_dark.svg</file>
         <file>icons/app/minecraft_icon.png</file>
+        <file>languages/language_mapping.json</file>
+        <file>languages/en.json</file>
+        <file>languages/zh.json</file>
     </qresource>
 </RCC>

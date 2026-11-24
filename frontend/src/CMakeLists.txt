@@ -169,11 +169,12 @@ if(WIN32)
     )
 endif()
 
-# 程序退出后自动更新语言文件的翻译ID列表。（开发时使用，用于提取翻译ID）
-option(UPDATE_TRANSLATION_MAPPING_FILE "Update the translation mapping files. Only for dev dump Text ID list." OFF)
+# 程序退出时是否提取翻译ID列表。
+option(DUMP_TRANSLATION_ID "Dump all translation IDs to temp file." OFF)
 target_compile_definitions(
     ${PROJECT_NAME} PRIVATE
-    $<$<BOOL:${UPDATE_TRANSLATION_MAPPING_FILE}>:EASY_TRANSLATE_UPDATE_TRANSLATION_MAPPING_FILE>
+    $<$<BOOL:${DUMP_TRANSLATION_ID}>:EASY_TRANSLATE_COLLECT_TRANSLATION_ID>
+    $<$<BOOL:${DUMP_TRANSLATION_ID}>:DUMP_TRANSLATION_ID>
 )
 
 # 配置应用资源/属性。
@@ -253,14 +254,6 @@ elseif(APPLE)
         MACOSX_BUNDLE_INFO_PLIST "${MACOSX_BUNDLE_INFO_PLIST}"
     )
 
-    # 语言文件
-    file(GLOB LANG_FILES CONFIGURE_DEPENDS "${LANGUAGES_DIR}/*")
-    set_source_files_properties(
-        ${LANG_FILES} PROPERTIES
-        MACOSX_PACKAGE_LOCATION "Resources/languages"
-    )
-    target_sources(${PROJECT_NAME} PRIVATE ${LANG_FILES})
-
     # 数据文件
     file(GLOB_RECURSE DATA_FILES CONFIGURE_DEPENDS "${DATA_DIR}/*")
     foreach(DATA_FILE IN LISTS DATA_FILES)
@@ -280,6 +273,47 @@ elseif(APPLE)
         target_sources(${PROJECT_NAME} PRIVATE "${DATA_FILE}")
     endforeach()
 elseif(LINUX)
+    # Linux
+    set(APP_ICON "${APP_ICON_DIR}/app.png")
+
+    # 配置桌面入口文件。
+    set(APP_DESKTOP_FILE "${CMAKE_CURRENT_BINARY_DIR}/${PROJECT_NAME}.desktop")
+    configure_file(
+        "${CMAKE_TEMPLATES_DIR}/app.desktop.in"
+        "${APP_DESKTOP_FILE}"
+        @ONLY
+    )
+
+    # 复制桌面入口文件至目标目录。
+    add_custom_command(
+        TARGET ${PROJECT_NAME} POST_BUILD
+        COMMAND ${CMAKE_COMMAND} -E copy_if_different
+        "${APP_DESKTOP_FILE}" "$<TARGET_FILE_DIR:${PROJECT_NAME}>/${PROJECT_NAME}.desktop"
+    )
+
+    # 复制图标至目标目录。
+    configure_file("${APP_ICON}" "${CMAKE_CURRENT_BINARY_DIR}/${PROJECT_NAME}.png" COPYONLY)
+    add_custom_command(
+        TARGET ${PROJECT_NAME} POST_BUILD
+        COMMAND ${CMAKE_COMMAND} -E copy_if_different
+        "${CMAKE_CURRENT_BINARY_DIR}/${PROJECT_NAME}.png" "$<TARGET_FILE_DIR:${PROJECT_NAME}>/${PROJECT_NAME}.png"
+    )
+
+    # 按 hicolor 图标主题规范复制各分辨率图标。
+    file(GLOB APP_ICON_PNGS CONFIGURE_DEPENDS "${RESOURCES_DIR}/icons/app/*.png")
+    foreach(APP_ICON_PNG IN LISTS APP_ICON_PNGS)
+        get_filename_component(APP_ICON_PNG_NAME_WE "${APP_ICON_PNG}" NAME_WE)
+        string(REGEX MATCH "([0-9]+)$" APP_ICON_SIZE "${APP_ICON_PNG_NAME_WE}")
+        if(APP_ICON_SIZE)
+            set(APP_ICON_THEME_DIR "$<TARGET_FILE_DIR:${PROJECT_NAME}>/icons/hicolor/${APP_ICON_SIZE}x${APP_ICON_SIZE}/apps")
+            add_custom_command(
+                TARGET ${PROJECT_NAME} POST_BUILD
+                COMMAND ${CMAKE_COMMAND} -E make_directory "${APP_ICON_THEME_DIR}"
+                COMMAND ${CMAKE_COMMAND} -E copy_if_different "${APP_ICON_PNG}" "${APP_ICON_THEME_DIR}/${PROJECT_NAME}.png"
+            )
+        endif()
+    endforeach()
+elseif(ANDROID)
     # TODO
 else()
     message(FATAL_ERROR "Unsupported platform.")
@@ -291,15 +325,6 @@ endif()
 
 # 复制运行时依赖文件至目标目录
 copy_runtime_dependencies(${PROJECT_NAME})
-
-# 复制语言文件至目标目录。
-if(WIN32 OR LINUX)
-    add_custom_command(
-        TARGET ${PROJECT_NAME} POST_BUILD
-        COMMAND ${CMAKE_COMMAND} -E copy_directory_if_different
-        "${LANGUAGES_DIR}" "$<TARGET_FILE_DIR:${PROJECT_NAME}>/languages"
-    )
-endif()
 
 # 复制数据文件至目标目录。
 if(WIN32 OR LINUX)
@@ -321,27 +346,21 @@ if(DEPLOYQT_AFTER_BUILD)
             $<$<CONFIG:Debug>:--debug>$<$<NOT:$<CONFIG:Debug>>:--release>
         )
     elseif(APPLE AND CMAKE_SYSTEM_NAME STREQUAL "Darwin")
-        # 通过 qmake 定位与当前链接的 Qt 版本一致的 macdeployqt，避免系统 PATH 中存在其他
-        # 版本的 Qt（如 Homebrew 安装的 Qt）时，macdeployqt 拷贝了版本不匹配的插件，
-        # 导致运行时报 "Plugin uses incompatible Qt library"。
-        get_target_property(QT_QMAKE_EXECUTABLE Qt${QT_VERSION_MAJOR}::qmake IMPORTED_LOCATION)
-        get_filename_component(QT_BIN_DIR "${QT_QMAKE_EXECUTABLE}" DIRECTORY)
-
         add_custom_command(
             TARGET ${PROJECT_NAME} POST_BUILD
             COMMAND macdeployqt
             "$<TARGET_BUNDLE_DIR:${PROJECT_NAME}>"
             -codesign=-
         )
-        # 清理构建期自动附加的第三方库目录 RPATH（如 Homebrew 的 /opt/homebrew/lib），
-        # 只保留 bundle 内部路径，避免运行时同一个库（如 libomp）从两个位置被重复加载。
+    elseif(LINUX)
         add_custom_command(
             TARGET ${PROJECT_NAME} POST_BUILD
-            COMMAND python3 "${SCRIPTS_DIR}/fix_macos_rpath.py"
-            "$<TARGET_BUNDLE_DIR:${PROJECT_NAME}>"
+            COMMAND linuxdeployqt
+            "$<TARGET_FILE_DIR:${PROJECT_NAME}>/${PROJECT_NAME}.desktop"
+            -always-overwrite
         )
-    elseif(LINUX)
-        # TODO
+    elseif(ANDROID)
+        # Android 的 Qt 依赖部署由 Qt 的 CMake Android 集成在构建流程中自动完成。
     else()
         message(FATAL_ERROR "Unsupported platform.")
     endif()
@@ -356,5 +375,16 @@ if(APPLE AND CMAKE_SYSTEM_NAME STREQUAL "Darwin" AND CREATE_DMG)
         ${PROJECT_NAME}
         "${APP_ICON}"
         "$<PATH:GET_PARENT_PATH,$<TARGET_BUNDLE_DIR:${PROJECT_NAME}>>"
+    )
+endif()
+
+# Linux AppImage 打包
+option(CREATE_APPIMAGE "Create AppImage for Linux, linuxdeployqt is required." OFF)
+if(LINUX AND CREATE_APPIMAGE)
+    add_custom_command(
+        TARGET ${PROJECT_NAME} POST_BUILD
+        COMMAND linuxdeployqt
+        "$<TARGET_FILE_DIR:${PROJECT_NAME}>/${PROJECT_NAME}.desktop"
+        -appimage
     )
 endif()
