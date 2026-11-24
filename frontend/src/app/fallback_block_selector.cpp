@@ -7,7 +7,6 @@
 #include <qtoolbutton.h>
 
 #include <app_defines.h>
-#include <utils/directory_scope.h>
 #include "app_configuration.h"
 #include "block_list_widget.h"
 
@@ -234,7 +233,6 @@ void FallbackBlockSelector::refreshCustomButtonTextIcon()
     if (customBlocks_.count(selectedCustomBlock_.first) > 0)
     {
         const auto& textureFileName = customBlocks_.at(selectedCustomBlock_.first)->surfaceData.side.first;
-        DirectoryScope dirScope(APP_RESOURCES_DIRPATH);
         const auto  texturePath = QStringLiteral("%1/%2")
             .arg(APP_BLOCK_TEXTURES_DIRPATH)
             .arg(QString::fromStdString(textureFileName));

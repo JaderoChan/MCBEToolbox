@@ -8,7 +8,6 @@
 
 #include <app_defines.h>
 #include <components/flow_grid_layout.h>
-#include <utils/directory_scope.h>
 #include "app_configuration.h"
 #include "block_attribute_text.h"
 
@@ -234,7 +233,6 @@ protected:
         textureScaled_ = QPixmap();
         if (block_.second)
         {
-            DirectoryScope dirScope(APP_RESOURCES_DIRPATH);
             const auto texturePath = QStringLiteral("%1/%2")
                 .arg(APP_BLOCK_TEXTURES_DIRPATH)
                 .arg(QString::fromStdString(block_.second->surfaceData.get(surfaceDirection_).first));

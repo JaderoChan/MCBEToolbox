@@ -8,6 +8,7 @@
 
 #include <app_defines.h>
 #include <utils/qstring_path.h>
+#include "block_textures_extractor.h"
 #include "extended_block_list_widget.h"
 #include "fallback_block_selector.h"
 #include "generator_common_option_widget.h"
@@ -105,7 +106,7 @@ void BlockImageGeneratorPageWidget::launchGenerateThread()
     option.outFilePath      = toFsPath(commonOptionWidget_->outputFilePath());
     option.numThreads       = commonOptionWidget_->numThreads();
     option.generateVideo    = (mode_ == VideoMode);
-    option.textureDirPath   = toFsPath(QDir(APP_RESOURCES_DIRPATH).absoluteFilePath(QStringLiteral(APP_BLOCK_TEXTURES_DIRPATH)));
+    option.textureDirPath   = toFsPath(getExtractedBlockTexturesDirPath());
 
     if (blocksChanged)
     {

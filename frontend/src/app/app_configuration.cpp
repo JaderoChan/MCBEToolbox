@@ -15,6 +15,7 @@
 #include <components/output_file_selector.h>
 #include <utils/debug_output.h>
 #include <utils/directory_scope.h>
+#include <utils/file_io.h>
 
 namespace
 {
@@ -40,8 +41,8 @@ BlockEntryMap loadBlockEntries()
 {
     try
     {
-        DirectoryScope dirScope(APP_RESOURCES_DIRPATH);
-        return parseBlockEntriesFromFile(APP_BLOCK_ENTRIES_FILEPATH);
+        const auto json = readFileContent<false>(QStringLiteral(APP_BLOCK_ENTRIES_FILEPATH));
+        return parseBlockEntries(std::string_view(json.constData(), static_cast<size_t>(json.size())));
     }
     catch (std::exception& e)
     {

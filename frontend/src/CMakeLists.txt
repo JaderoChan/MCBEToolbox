@@ -22,6 +22,7 @@ set(
     ./app/block_image_generator_page_widget.h
     ./app/block_image_generator_widget.h
     ./app/block_list_widget.h
+    ./app/block_textures_extractor.h
     ./app/block_usage_widget.h
     ./app/extended_block_list_widget.h
     ./app/extended_block_usage_widget.h
@@ -74,6 +75,7 @@ set(
     ./app/block_image_generator_page_widget.cpp
     ./app/block_image_generator_widget.cpp
     ./app/block_list_widget.cpp
+    ./app/block_textures_extractor.cpp
     ./app/block_usage_widget.cpp
     ./app/extended_block_list_widget.cpp
     ./app/extended_block_usage_widget.cpp
@@ -113,7 +115,7 @@ set(
 set(UIS)
 
 # QRC 文件
-set(QRC "${RESOURCES_DIR}/app.qrc" "${RESOURCES_DIR}/nbt_editor.qrc")
+set(QRC "${RESOURCES_DIR}/app.qrc" "${RESOURCES_DIR}/nbt_editor.qrc" "${RESOURCES_DIR}/data.qrc")
 
 set(PROJECT_SOURCES ${HEADERS} ${SRCS} ${UIS} "${QRC}")
 
@@ -253,25 +255,6 @@ elseif(APPLE)
         MACOSX_BUNDLE ON
         MACOSX_BUNDLE_INFO_PLIST "${MACOSX_BUNDLE_INFO_PLIST}"
     )
-
-    # 数据文件
-    file(GLOB_RECURSE DATA_FILES CONFIGURE_DEPENDS "${DATA_DIR}/*")
-    foreach(DATA_FILE IN LISTS DATA_FILES)
-        file(RELATIVE_PATH DATA_FILE_REL_PATH "${DATA_DIR}" "${DATA_FILE}")
-        get_filename_component(DATA_FILE_REL_DIR "${DATA_FILE_REL_PATH}" DIRECTORY)
-        if(DATA_FILE_REL_DIR)
-            set_source_files_properties(
-                "${DATA_FILE}" PROPERTIES
-                MACOSX_PACKAGE_LOCATION "Resources/data/${DATA_FILE_REL_DIR}"
-            )
-        else()
-            set_source_files_properties(
-                "${DATA_FILE}" PROPERTIES
-                MACOSX_PACKAGE_LOCATION "Resources/data"
-            )
-        endif()
-        target_sources(${PROJECT_NAME} PRIVATE "${DATA_FILE}")
-    endforeach()
 elseif(LINUX)
     # Linux
     set(APP_ICON "${APP_ICON_DIR}/app.png")
@@ -314,7 +297,37 @@ elseif(LINUX)
         endif()
     endforeach()
 elseif(ANDROID)
-    # TODO
+    # Android
+    set(APP_ANDROID_MIN_SDK_VERSION    26 CACHE STRING "Android minimum SDK version.")
+    set(APP_ANDROID_TARGET_SDK_VERSION 36 CACHE STRING "Android target SDK version.")
+
+    math(EXPR APP_ANDROID_VERSION_CODE "${APP_VERSION_MAJOR} * 10000 + ${APP_VERSION_MINOR} * 100 + ${APP_VERSION_PATCH}")
+
+    set(ANDROID_PACKAGE_SOURCE_DIR "${CMAKE_CURRENT_BINARY_DIR}/android")
+
+    # 配置清单文件与应用名称字符串资源。
+    configure_file(
+        "${CMAKE_TEMPLATES_DIR}/android/AndroidManifest.xml.in"
+        "${ANDROID_PACKAGE_SOURCE_DIR}/AndroidManifest.xml"
+        @ONLY
+    )
+    configure_file(
+        "${CMAKE_TEMPLATES_DIR}/android/strings.xml.in"
+        "${ANDROID_PACKAGE_SOURCE_DIR}/res/values/strings.xml"
+        @ONLY
+    )
+
+    # 复制图标至各密度 mipmap 目录。
+    set(APP_ANDROID_ICON_RES_DIR "${APP_ICON_DIR}/android/res")
+    if(NOT EXISTS "${APP_ANDROID_ICON_RES_DIR}")
+        message(FATAL_ERROR "Android icons not found: \"${APP_ANDROID_ICON_RES_DIR}\".")
+    endif()
+    file(COPY "${APP_ANDROID_ICON_RES_DIR}/" DESTINATION "${ANDROID_PACKAGE_SOURCE_DIR}/res")
+
+    set_target_properties(
+        ${PROJECT_NAME} PROPERTIES
+        QT_ANDROID_PACKAGE_SOURCE_DIR "${ANDROID_PACKAGE_SOURCE_DIR}"
+    )
 else()
     message(FATAL_ERROR "Unsupported platform.")
 endif()
@@ -325,15 +338,6 @@ endif()
 
 # 复制运行时依赖文件至目标目录
 copy_runtime_dependencies(${PROJECT_NAME})
-
-# 复制数据文件至目标目录。
-if(WIN32 OR LINUX)
-    add_custom_command(
-        TARGET ${PROJECT_NAME} POST_BUILD
-        COMMAND ${CMAKE_COMMAND} -E copy_directory_if_different
-        "${DATA_DIR}" "$<TARGET_FILE_DIR:${PROJECT_NAME}>/data"
-    )
-endif()
 
 # Qt 部署（需要保证 *deployqt 可见）
 option(DEPLOYQT_AFTER_BUILD "Execute *deployqt program to install Qt dependencies after build." ON)

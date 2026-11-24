@@ -18,14 +18,8 @@
 #define APP_GITHUB_URL              "@APP_GITHUB_URL@"
 
 #define APP_LANGMAP_FILEPATH        ":/languages/language_mapping.json"
-#define APP_BLOCK_ENTRIES_FILEPATH  "data/block_entries.json"
-#define APP_BLOCK_TEXTURES_DIRPATH  "data/textures"
+#define APP_BLOCK_ENTRIES_FILEPATH  ":/data/block_entries.json"
+#define APP_BLOCK_TEXTURES_DIRPATH  ":/data/textures"
 
-#define APP_DIRPATH        QApplication::applicationDirPath()
-#define APP_CONFIG_DIRPATH QStandardPaths::writableLocation(QStandardPaths::AppConfigLocation)
-#ifdef Q_OS_MAC
-    #define APP_BUNDLE_IDENTIFIER    "@APP_ORGANIZATION_DOMAIN@.@PROJECT_NAME@"
-    #define APP_RESOURCES_DIRPATH    (APP_DIRPATH + "/../Resources")
-#else
-    #define APP_RESOURCES_DIRPATH    APP_DIRPATH
-#endif // Q_OS_MAC
+#define APP_DIRPATH                 QApplication::applicationDirPath()
+#define APP_CONFIG_DIRPATH          QStandardPaths::writableLocation(QStandardPaths::AppConfigLocation)

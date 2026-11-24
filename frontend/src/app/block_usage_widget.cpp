@@ -7,7 +7,6 @@
 #include <qtablewidget.h>
 
 #include <app_defines.h>
-#include <utils/directory_scope.h>
 #include "app_configuration.h"
 
 namespace
@@ -215,7 +214,6 @@ void BlockUsageWidget::rebuildTableWidget()
             const auto textureName = block->surfaceData.get(surfaceDirection_).first;
             if (!textureName.empty())
             {
-                DirectoryScope dirScope(APP_RESOURCES_DIRPATH);
                 const auto texturePath = QStringLiteral("%1/%2")
                     .arg(APP_BLOCK_TEXTURES_DIRPATH)
                     .arg(QString::fromStdString(textureName));
