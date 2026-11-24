@@ -298,7 +298,7 @@ elseif(LINUX)
     endforeach()
 elseif(ANDROID)
     # Android
-    set(APP_ANDROID_MIN_SDK_VERSION    26 CACHE STRING "Android minimum SDK version.")
+    set(APP_ANDROID_MIN_SDK_VERSION    28 CACHE STRING "Android minimum SDK version.")
     set(APP_ANDROID_TARGET_SDK_VERSION 36 CACHE STRING "Android target SDK version.")
 
     math(EXPR APP_ANDROID_VERSION_CODE "${APP_VERSION_MAJOR} * 10000 + ${APP_VERSION_MINOR} * 100 + ${APP_VERSION_PATCH}")
