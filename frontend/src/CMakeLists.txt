@@ -296,38 +296,6 @@ elseif(LINUX)
             )
         endif()
     endforeach()
-elseif(ANDROID)
-    # Android
-    set(APP_ANDROID_MIN_SDK_VERSION    28 CACHE STRING "Android minimum SDK version.")
-    set(APP_ANDROID_TARGET_SDK_VERSION 36 CACHE STRING "Android target SDK version.")
-
-    math(EXPR APP_ANDROID_VERSION_CODE "${APP_VERSION_MAJOR} * 10000 + ${APP_VERSION_MINOR} * 100 + ${APP_VERSION_PATCH}")
-
-    set(ANDROID_PACKAGE_SOURCE_DIR "${CMAKE_CURRENT_BINARY_DIR}/android")
-
-    # 配置清单文件与应用名称字符串资源。
-    configure_file(
-        "${CMAKE_TEMPLATES_DIR}/android/AndroidManifest.xml.in"
-        "${ANDROID_PACKAGE_SOURCE_DIR}/AndroidManifest.xml"
-        @ONLY
-    )
-    configure_file(
-        "${CMAKE_TEMPLATES_DIR}/android/strings.xml.in"
-        "${ANDROID_PACKAGE_SOURCE_DIR}/res/values/strings.xml"
-        @ONLY
-    )
-
-    # 复制图标至各密度 mipmap 目录。
-    set(APP_ANDROID_ICON_RES_DIR "${APP_ICON_DIR}/android/res")
-    if(NOT EXISTS "${APP_ANDROID_ICON_RES_DIR}")
-        message(FATAL_ERROR "Android icons not found: \"${APP_ANDROID_ICON_RES_DIR}\".")
-    endif()
-    file(COPY "${APP_ANDROID_ICON_RES_DIR}/" DESTINATION "${ANDROID_PACKAGE_SOURCE_DIR}/res")
-
-    set_target_properties(
-        ${PROJECT_NAME} PROPERTIES
-        QT_ANDROID_PACKAGE_SOURCE_DIR "${ANDROID_PACKAGE_SOURCE_DIR}"
-    )
 else()
     message(FATAL_ERROR "Unsupported platform.")
 endif()
@@ -363,8 +331,6 @@ if(DEPLOYQT_AFTER_BUILD)
             "$<TARGET_FILE_DIR:${PROJECT_NAME}>/${PROJECT_NAME}.desktop"
             -always-overwrite
         )
-    elseif(ANDROID)
-        # Android 的 Qt 依赖部署由 Qt 的 CMake Android 集成在构建流程中自动完成。
     else()
         message(FATAL_ERROR "Unsupported platform.")
     endif()
