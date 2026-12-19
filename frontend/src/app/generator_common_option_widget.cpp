@@ -10,6 +10,7 @@
 #include <qspinbox.h>
 #include <qtoolbutton.h>
 
+#include <components/file_drop_line_edit.h>
 #include <components/no_wheel_focus_filter.h>
 #include "block_attribute_text.h"
 
@@ -18,7 +19,7 @@ GeneratorCommonOptionWidget::GeneratorCommonOptionWidget(QWidget* parent)
 {
     // 构造 UI 元素。
     inputFileLabel_            = new QLabel(this);
-    inputFileInputer_          = new QLineEdit(this);
+    inputFileInputer_          = new FileDropLineEdit(this);
     inputFileSelector_         = new QToolButton(this);
     auto* inputFileWidget      = new QWidget(this);
     auto* inputFileLayout      = new QHBoxLayout(inputFileWidget);
@@ -332,9 +333,12 @@ void GeneratorCommonOptionWidget::onInputFileSelectorClicked()
 
 void GeneratorCommonOptionWidget::setInputFilePath(const QString& filePath)
 {
-    const auto old = inputFileInputer_->blockSignals(true);
-    inputFileInputer_->setText(filePath);
-    inputFileInputer_->blockSignals(old);
+    if (inputFileInputer_->text() != filePath)
+    {
+        const auto old = inputFileInputer_->blockSignals(true);
+        inputFileInputer_->setText(filePath);
+        inputFileInputer_->blockSignals(old);
+    }
     outputFileSelector_->setInputFilePath(filePath);
 }
 

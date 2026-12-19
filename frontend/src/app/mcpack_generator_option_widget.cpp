@@ -269,7 +269,7 @@ QString MCPackGeneratorOptionWidget::packDescription() const
         const auto modeSec             = QStringLiteral("%1: %2")
             .arg(EASYTR("Input File Type"))
             .arg(processInfo_.mode == GeneratorCommonOptionWidget::ImageMode
-                ? EASYTR("Single Image Stream") : EASYTR("Multi Image Stream")
+                ? EASYTR("Single-frame Image Media") : EASYTR("Multi-frame Image Media")
             );
         const auto surfaceDirectionSec = QStringLiteral("%1: %2")
             .arg(EASYTR("Desired Surface"))

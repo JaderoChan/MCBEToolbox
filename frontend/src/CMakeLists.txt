@@ -39,6 +39,7 @@ set(
     ./components/adaptive_widget.h
     ./components/code_text_edit.h
     ./components/color_scheme_manager.h
+    ./components/file_drop_line_edit.h
     ./components/flow_grid_layout.h
     ./components/image_grid_progress_bar.h
     ./components/language_manager.h
@@ -93,6 +94,7 @@ set(
     ./components/adaptive_widget.cpp
     ./components/code_text_edit.cpp
     ./components/color_scheme_manager.cpp
+    ./components/file_drop_line_edit.cpp
     ./components/flow_grid_layout.cpp
     ./components/image_grid_progress_bar.cpp
     ./components/language_manager.cpp

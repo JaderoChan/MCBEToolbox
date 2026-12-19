@@ -106,9 +106,8 @@ void PixelArtGeneratorPageWidget::refreshFileFilters()
     else
     {
         commonOptionWidget_->setInputFileFilter(
-            QStringLiteral("%1 (*.mp4 *.avi *.mov *.mkv *.webm *.flv *.wmv *.m4v *.mpg *.mpeg);;%2 (*.gif)")
-            .arg(EASYTR("Videos"))
-            .arg(EASYTR("GIFs"))
+            QStringLiteral("%1 (*.mp4 *.avi *.mov *.mkv *.webm *.flv *.wmv *.m4v *.mpg *.mpeg *.gif)")
+            .arg(EASYTR("Multi-frame Image Media"))
         );
     }
     commonOptionWidget_->setOutputFileFilter(QStringLiteral("%1 (*.mcpack)").arg(EASYTR("MC Pack")));
