@@ -296,7 +296,7 @@ NbtEditorTabPage::NbtEditorTabPage(QWidget* parent)
     auto* stateBarWidget = new QWidget(this);
     auto* stateBarLayout = new QHBoxLayout(stateBarWidget);
     auto font = stateBarWidget->font();
-    font.setPointSizeF(font.pointSizeF() * 0.85);
+    font.setPointSizeF(font.pointSizeF() * 0.875);
     stateBarWidget->setFont(font);
     stateBarWidget->setSizePolicy(QSizePolicy::Preferred, QSizePolicy::Fixed);
     stateBarLayout->setContentsMargins(0, 0, 0, 0);

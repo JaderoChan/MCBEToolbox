@@ -38,7 +38,7 @@ GeneratorOverlayWidget::GeneratorOverlayWidget(QWidget* parent)
     for (auto& label : {generatingLabel_, eportingLabel_})
     {
         auto font = label->font();
-        font.setPointSizeF(font.pointSizeF() * 0.85);
+        font.setPointSizeF(font.pointSizeF() * 0.875);
         label->setFont(font);
         label->setAlignment(Qt::AlignHCenter);
     }
@@ -76,7 +76,7 @@ GeneratorOverlayWidget::GeneratorOverlayWidget(QWidget* parent)
     errorMessageLabel_->setSizePolicy(QSizePolicy::Preferred, QSizePolicy::Fixed);
 
     confirmButton_->setSizePolicy(QSizePolicy::Preferred, QSizePolicy::Preferred);
-    confirmButton_->setMinimumSize(120, 60);
+    confirmButton_->setFixedHeight(48);
     auto confirmFont = confirmButton_->font();
     confirmFont.setBold(true);
     confirmFont.setPointSizeF(confirmFont.pointSizeF() * 1.15);
@@ -85,12 +85,12 @@ GeneratorOverlayWidget::GeneratorOverlayWidget(QWidget* parent)
     endExtraButtonWidget_      = new QWidget(this);
     auto* endExtraButtonLayout = new QHBoxLayout(endExtraButtonWidget_);
     endExtraButtonLayout->setContentsMargins(0, 0, 0, 0);
-    endExtraButtonLayout->setSpacing(8);
+    endExtraButtonLayout->setSpacing(12);
     for (auto& button : {openOutputFolderButton_, viewBlockUsageButton_})
     {
-        button->setSizePolicy(QSizePolicy::Preferred, QSizePolicy::Fixed);
+        button->setFixedHeight(24);
         auto font = button->font();
-        font.setPointSizeF(font.pointSizeF() * 0.85);
+        font.setPointSizeF(font.pointSizeF() * 0.875);
         button->setFont(font);
         endExtraButtonLayout->addWidget(button);
     }
@@ -98,7 +98,7 @@ GeneratorOverlayWidget::GeneratorOverlayWidget(QWidget* parent)
     auto* endButtonWidget = new QWidget(this);
     auto* endButtonLayout = new QVBoxLayout(endButtonWidget);
     endButtonLayout->setContentsMargins(0, 0, 0, 0);
-    endButtonLayout->setSpacing(4);
+    endButtonLayout->setSpacing(6);
     endButtonLayout->addWidget(confirmButton_);
     endButtonLayout->addWidget(endExtraButtonWidget_);
 
@@ -109,10 +109,12 @@ GeneratorOverlayWidget::GeneratorOverlayWidget(QWidget* parent)
     endWidget_ = new QWidget(this);
     endLayout_ = new QVBoxLayout(endWidget_);
     endLayout_->setContentsMargins(0, 0, 0, 0);
-    endLayout_->setSpacing(2);
+    endLayout_->setSpacing(18);
+    endLayout_->addStretch();
     endLayout_->addWidget(endWidgetTitleLabel_, 0, Qt::AlignCenter);
     endLayout_->addWidget(errorMessageLabel_,   0, Qt::AlignCenter);
     endLayout_->addWidget(endButtonWidget,      0, Qt::AlignCenter);
+    endLayout_->addStretch();
 
     // 构建 Stacked 容器。
     container_ = new QStackedWidget(this);
@@ -125,7 +127,7 @@ GeneratorOverlayWidget::GeneratorOverlayWidget(QWidget* parent)
     panel_->setObjectName(QStringLiteral("generatorOverlayPanel"));
     panel_->setAttribute(Qt::WA_StyledBackground, true);
     panel_->setStyleSheet(
-        QStringLiteral("#generatorOverlayPanel { background-color: rgba(20, 20, 20, 220); border-radius: 12px; }"));
+        QStringLiteral("#generatorOverlayPanel { background-color: rgba(54, 54, 54, 168); border-radius: 12px; }"));
     auto* panelLayout = new QVBoxLayout(panel_);
     panelLayout->setContentsMargins(32, 32, 32, 32);
     panelLayout->addWidget(container_);
@@ -133,7 +135,7 @@ GeneratorOverlayWidget::GeneratorOverlayWidget(QWidget* parent)
     // 窗口样式与主布局。
     setObjectName(QStringLiteral("generatorOverlayWidget"));
     setAttribute(Qt::WA_StyledBackground, true);
-    setStyleSheet(QStringLiteral("#generatorOverlayWidget { background-color: rgba(0, 0, 0, 120); }"));
+    setStyleSheet(QStringLiteral("#generatorOverlayWidget { background-color: rgba(8, 8, 8, 230); }"));
 
     auto* mainLayout = new QVBoxLayout(this);
     mainLayout->setContentsMargins(0, 0, 0, 0);
@@ -201,12 +203,14 @@ void GeneratorOverlayWidget::showProgressView()
 {
     setProgress(0.0);
     container_->setCurrentWidget(progressWidget_);
+    refreshPanelSize(progressWidget_);
 }
 
 void GeneratorOverlayWidget::showEndView()
 {
     refreshEndWidgetUi();
     container_->setCurrentWidget(endWidget_);
+    refreshPanelSize(endWidget_);
 }
 
 void GeneratorOverlayWidget::refreshText()
@@ -302,12 +306,25 @@ void GeneratorOverlayWidget::refreshEndWidgetUi()
     if (endViewInfo_.success)
     {
         errorMessageLabel_->setVisible(false);
+        endLayout_->removeWidget(errorMessageLabel_);
         endExtraButtonWidget_->setVisible(true);
     }
     else
     {
         errorMessageLabel_->setText(endViewInfo_.errorMessage);
         errorMessageLabel_->setVisible(true);
+        endLayout_->insertWidget(2, errorMessageLabel_);
         endExtraButtonWidget_->setVisible(false);
     }
+}
+
+void GeneratorOverlayWidget::refreshPanelSize(QWidget* panelPage)
+{
+    const auto pageHint = panelPage->sizeHint();
+    const auto margins  = panel_->layout()->contentsMargins();
+    panel_->setFixedSize(
+        pageHint.width()  + margins.left() + margins.right(),
+        pageHint.height() + margins.top()  + margins.bottom()
+    );
+    panel_->updateGeometry();
 }

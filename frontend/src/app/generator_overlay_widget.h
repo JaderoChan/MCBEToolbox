@@ -72,6 +72,7 @@ private:
 
     QString makeMarkdownSummary() const;
     void refreshEndWidgetUi();
+    void refreshPanelSize(QWidget* panelPage);
 
     struct EndViewInfo
     {
