@@ -63,6 +63,16 @@ cmake --build build --config Release
 
 构建产物位于 `build/frontend/bin/`（可执行文件 `MCBEToolbox`）与 `build/backend/`（静态库 `MCBEToolboxBackend`）下。
 
+如果启用可选的打包步骤，其会在 Qt 部署完成后自动执行，打包产物均输出至仓库根目录的 `dist/` 文件夹下：Windows 下 `-DCREATE_INSTALLER=ON` 会生成 Inno Setup 安装器；macOS 下 `-DCREATE_DMG=ON` 会生成 DMG 包；Linux 下 `-DCREATE_APPIMAGE=ON` 会生成 AppImage。
+
+> 在 Windows 下，Qt 部署之后往往会附带许多实际没有用到的组件库，此时可以手动精简依赖，之后通过以下命令生成 Windows 安装器：
+>
+> ```powershell
+> powershell -ExecutionPolicy Bypass -File frontend\scripts\create_installer.ps1
+> ```
+>
+> 脚本会从 CMake 文件中读取项目信息，并支持可选参数 `-SourceDir`、`-OutputDir`、`-IsccPath`。
+
 ### CMake 选项
 
 | 选项 | 作用 | 默认值 | 备注 |
@@ -72,9 +82,10 @@ cmake --build build --config Release
 | `KEEP_TERMINAL` | 保留程序控制台入口（用于开发调试） | `OFF` | 仅 **Windows** 平台下可用 |
 | `DUMP_TRANSLATION_ID` | 程序退出后自动提取文本翻译 ID 列表至可执行文件工作目录下 | `OFF` | 仅用于开发阶段提取待翻译文本 |
 | `EMBED_APP_MANIFEST` | 将 `app.manifest` 嵌入资源文件 | `OFF` | 仅 **Windows** 平台下可用 |
-| `DEPLOYQT_AFTER_BUILD` | 构建结束后自动执行 Qt 部署 | `ON` | 需要保证 `windeployqt` / `macdeployqt` / `linuxdeployqt` 工具可见 |
-| `CREATE_DMG` | 构建结束后进行 DMG 打包 | `OFF` | 仅 **macOS** 平台下可用，需要保证 `create-dmg` 工具可见 |
-| `CREATE_APPIMAGE` | 构建结束后进行 App Image 打包 | `OFF` | 仅 **Linux** 平台下可用，需要保证 `linuxdeployqt` 工具可见 |
+| `DEPLOYQT_AFTER_BUILD` | 构建结束后自动执行 Qt 部署 | `ON` | 需要保证 `windeployqt` / `macdeployqt` / `linuxdeployqt` 工具可用 |
+| `CREATE_INSTALLER` | 部署完成后使用 Inno Setup 打包 Windows 安装器 | `OFF` | 仅 **Windows** 平台下可用，需要保证 Inno Setup 6/7（`ISCC.exe`）可用 |
+| `CREATE_DMG` | 部署完成后使用 create-dmg 打包 DMG | `OFF` | 仅 **macOS** 平台下可用，需要保证 `create-dmg` 可用 |
+| `CREATE_APPIMAGE` | 部署完成后使用 linuxdeployqt 打包 AppImage | `OFF` | 仅 **Linux** 平台下可用，需要保证 `linuxdeployqt` 可用 |
 
 ## 技术栈与第三方库
 

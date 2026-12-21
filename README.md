@@ -65,6 +65,16 @@ cmake --build build --config Release
 
 Build outputs are placed under `build/frontend/bin/` (the `MCBEToolbox` executable) and `build/backend/` (the `MCBEToolboxBackend` static library).
 
+Optional packaging steps, if enabled, run automatically after Qt deployment, and all packaged artifacts are output to the `dist/` folder in the repository root: on Windows, `-DCREATE_INSTALLER=ON` generates an Inno Setup installer; on macOS, `-DCREATE_DMG=ON` generates a DMG package; on Linux, `-DCREATE_APPIMAGE=ON` generates an AppImage.
+
+> On Windows, Qt deployment often brings along many component libraries that are not actually used. In this case you can manually trim the dependencies and then generate the Windows installer with the following command:
+>
+> ```powershell
+> powershell -ExecutionPolicy Bypass -File frontend\scripts\create_installer.ps1
+> ```
+>
+> The script reads the project information from the CMake files and accepts the optional arguments `-SourceDir`, `-OutputDir` and `-IsccPath`.
+
 ### CMake Options
 
 | Option | Purpose | Default | Notes |
@@ -75,8 +85,9 @@ Build outputs are placed under `build/frontend/bin/` (the `MCBEToolbox` executab
 | `DUMP_TRANSLATION_ID` | Automatically dump the list of text translation IDs to the executable's working directory on exit | `OFF` | Development use only, for extracting text pending translation |
 | `EMBED_APP_MANIFEST` | Embed `app.manifest` into the resource file | `OFF` | **Windows** only |
 | `DEPLOYQT_AFTER_BUILD` | Automatically run Qt deployment after the build | `ON` | Requires `windeployqt` / `macdeployqt` / `linuxdeployqt` to be available |
-| `CREATE_DMG` | Create a DMG package after the build | `OFF` | **macOS** only, requires `create-dmg` to be available |
-| `CREATE_APPIMAGE` | Create an AppImage package after the build | `OFF` | **Linux** only, requires `linuxdeployqt` to be available |
+| `CREATE_INSTALLER` | Create a Windows installer with Inno Setup after deployment | `OFF` | **Windows** only, requires Inno Setup 6/7 (`ISCC.exe`) to be available |
+| `CREATE_DMG` | Create a DMG package with create-dmg after deployment | `OFF` | **macOS** only, requires `create-dmg` to be available |
+| `CREATE_APPIMAGE` | Create an AppImage package with linuxdeployqt after deployment | `OFF` | **Linux** only, requires `linuxdeployqt` to be available |
 
 ## Tech Stack and Third-Party Libraries
 

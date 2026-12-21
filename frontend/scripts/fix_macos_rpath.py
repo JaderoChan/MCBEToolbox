@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+
+# AIGO: AI-Generated Only
+
 """清理 macOS App Bundle 内所有 Mach-O 文件中构建期残留的绝对路径 RPATH
 （如 Homebrew 的 /opt/homebrew/...），统一改写为 bundle 内部相对路径。
 

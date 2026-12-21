@@ -275,7 +275,7 @@ elseif(LINUX)
     add_custom_command(
         TARGET ${PROJECT_NAME} POST_BUILD
         COMMAND ${CMAKE_COMMAND} -E copy_if_different
-        "${APP_DESKTOP_FILE}" "$<TARGET_FILE_DIR:${PROJECT_NAME}>/${PROJECT_NAME}.desktop"
+            "${APP_DESKTOP_FILE}" "$<TARGET_FILE_DIR:${PROJECT_NAME}>/${PROJECT_NAME}.desktop"
     )
 
     # 复制图标至目标目录。
@@ -283,7 +283,7 @@ elseif(LINUX)
     add_custom_command(
         TARGET ${PROJECT_NAME} POST_BUILD
         COMMAND ${CMAKE_COMMAND} -E copy_if_different
-        "${CMAKE_CURRENT_BINARY_DIR}/${PROJECT_NAME}.png" "$<TARGET_FILE_DIR:${PROJECT_NAME}>/${PROJECT_NAME}.png"
+            "${CMAKE_CURRENT_BINARY_DIR}/${PROJECT_NAME}.png" "$<TARGET_FILE_DIR:${PROJECT_NAME}>/${PROJECT_NAME}.png"
     )
 
     # 按 hicolor 图标主题规范复制各分辨率图标。
@@ -311,54 +311,203 @@ endif()
 # 复制运行时依赖文件至目标目录
 copy_runtime_dependencies(${PROJECT_NAME})
 
-# Qt 部署（需要保证 *deployqt 可见）
+# Qt 部署（需要保证 *deployqt 可用）
 option(DEPLOYQT_AFTER_BUILD "Execute *deployqt program to install Qt dependencies after build." ON)
 if(DEPLOYQT_AFTER_BUILD)
+    get_filename_component(QT_PREFIX_DIR "${Qt${QT_VERSION_MAJOR}_DIR}/../../.." ABSOLUTE)
     if(WIN32)
+        find_program(
+            WINDEPLOYQT_EXECUTABLE
+            NAMES windeployqt windeployqt6
+            HINTS "$ENV{QTDIR}/bin" "${QT_PREFIX_DIR}/bin"
+        )
+        if(NOT WINDEPLOYQT_EXECUTABLE)
+            message(FATAL_ERROR "windeployqt not found. Add it to PATH, or pass -DWINDEPLOYQT_EXECUTABLE=<path to windeployqt>.")
+        endif()
+
         add_custom_command(
             TARGET ${PROJECT_NAME} POST_BUILD
-            COMMAND windeployqt
-            "$<TARGET_FILE:${PROJECT_NAME}>"
-            $<$<CONFIG:Debug>:--debug>$<$<NOT:$<CONFIG:Debug>>:--release>
+            COMMAND "${WINDEPLOYQT_EXECUTABLE}"
+                "$<TARGET_FILE:${PROJECT_NAME}>"
+                $<$<CONFIG:Debug>:--debug>$<$<NOT:$<CONFIG:Debug>>:--release>
         )
     elseif(APPLE AND CMAKE_SYSTEM_NAME STREQUAL "Darwin")
+        find_program(
+            MACDEPLOYQT_EXECUTABLE
+            NAMES macdeployqt
+            HINTS "$ENV{QTDIR}/bin" "${QT_PREFIX_DIR}/bin"
+        )
+        if(NOT MACDEPLOYQT_EXECUTABLE)
+            message(FATAL_ERROR "macdeployqt not found. Add it to PATH, or pass -DMACDEPLOYQT_EXECUTABLE=<path to macdeployqt>.")
+        endif()
+
         add_custom_command(
             TARGET ${PROJECT_NAME} POST_BUILD
-            COMMAND macdeployqt
-            "$<TARGET_BUNDLE_DIR:${PROJECT_NAME}>"
-            -codesign=-
+            COMMAND "${MACDEPLOYQT_EXECUTABLE}"
+                "$<TARGET_BUNDLE_DIR:${PROJECT_NAME}>"
+                -codesign=-
         )
     elseif(LINUX)
+        find_program(
+            LINUXDEPLOYQT_EXECUTABLE
+            NAMES linuxdeployqt linuxdeployqt-continuous-x86_64
+            HINTS "$ENV{LINUXDEPLOYQT_DIR}" "/opt" "/usr/local/bin"
+            PATH_SUFFIXES bin
+        )
+        if(NOT LINUXDEPLOYQT_EXECUTABLE)
+            message(FATAL_ERROR "linuxdeployqt not found. Add it to PATH, or pass -DLINUXDEPLOYQT_EXECUTABLE=<path to linuxdeployqt>.")
+        endif()
+
         add_custom_command(
             TARGET ${PROJECT_NAME} POST_BUILD
-            COMMAND linuxdeployqt
-            "$<TARGET_FILE_DIR:${PROJECT_NAME}>/${PROJECT_NAME}.desktop"
-            -always-overwrite
+            COMMAND "${LINUXDEPLOYQT_EXECUTABLE}"
+                "$<TARGET_FILE_DIR:${PROJECT_NAME}>/${PROJECT_NAME}.desktop"
+                -always-overwrite
         )
     else()
         message(FATAL_ERROR "Unsupported platform.")
     endif()
 endif()
 
-# macOS DMG 打包
-option(CREATE_DMG "Create DMG for macOS, create-dmg is required." OFF)
-if(APPLE AND CMAKE_SYSTEM_NAME STREQUAL "Darwin" AND CREATE_DMG)
-    add_custom_command(
-        TARGET ${PROJECT_NAME} POST_BUILD
-        COMMAND /bin/sh "${SCRIPTS_DIR}/create_dmg.sh"
-        ${PROJECT_NAME}
-        "${APP_ICON}"
-        "$<PATH:GET_PARENT_PATH,$<TARGET_BUNDLE_DIR:${PROJECT_NAME}>>"
-    )
+# Windows Inno Setup 打包（需要保证 ISCC.exe 可用）
+if(WIN32)
+    option(CREATE_INSTALLER "Create a Windows installer with Inno Setup." OFF)
+    if(CREATE_INSTALLER)
+        find_program(
+            ISCC_EXECUTABLE
+            NAMES ISCC
+            HINTS
+                "$ENV{INNO_SETUP_DIR}"
+                "C:/Program Files (x86)/Inno Setup 7"
+                "C:/Program Files (x86)/Inno Setup 6"
+                "C:/Program Files/Inno Setup 7"
+                "C:/Program Files/Inno Setup 6"
+                "$ENV{LOCALAPPDATA}/Programs/Inno Setup 7"
+                "$ENV{LOCALAPPDATA}/Programs/Inno Setup 6"
+        )
+        if(NOT ISCC_EXECUTABLE)
+            message(FATAL_ERROR "ISCC.exe (Inno Setup compiler) not found. Install Inno Setup, add it to PATH, or pass -DISCC_EXECUTABLE=<path to ISCC.exe>.")
+        endif()
+        if(NOT DEPLOYQT_AFTER_BUILD)
+            message(WARNING "CREATE_INSTALLER is enabled while DEPLOYQT_AFTER_BUILD is disabled; the installer may not contain the Qt runtime files.")
+        endif()
+        string(TOUPPER "${CMAKE_CXX_COMPILER_ARCHITECTURE_ID} ${CMAKE_SYSTEM_PROCESSOR}" _INSTALLER_ARCH_ID)
+        if(_INSTALLER_ARCH_ID MATCHES "ARM64|AARCH64")
+            set(INSTALLER_ARCH "arm64")
+        elseif(_INSTALLER_ARCH_ID MATCHES "ARM")
+            set(INSTALLER_ARCH "arm")
+        elseif(CMAKE_SIZEOF_VOID_P EQUAL 8)
+            set(INSTALLER_ARCH "x64")
+        else()
+            set(INSTALLER_ARCH "x32")
+        endif()
+        set(INSTALLER_SCRIPT     "${CMAKE_CURRENT_SOURCE_DIR}/../installer/installer.iss")
+        set(INSTALLER_OUTPUT_DIR "${CMAKE_SOURCE_DIR}/dist")
+        set(INSTALLER_APP_ID     "99eb691c-9b80-4a8b-8ad9-acb182f6b0af")
+
+        add_custom_command(
+            TARGET ${PROJECT_NAME} POST_BUILD
+            COMMAND "${CMAKE_COMMAND}" -E make_directory "${INSTALLER_OUTPUT_DIR}"
+            COMMAND "${ISCC_EXECUTABLE}"
+                "/DAppName=${APP_TITLE}"
+                "/DAppVersion=${APP_VERSION}"
+                "/DAppExeName=${PROJECT_NAME}.exe"
+                "/DAppPublisher=${APP_ORGANIZATION}"
+                "/DAppURL=${APP_GITHUB_URL}"
+                "/DSourceDir=$<TARGET_FILE_DIR:${PROJECT_NAME}>"
+                "/DOutputDir=${INSTALLER_OUTPUT_DIR}"
+                "/DAppIcon=${APP_ICON}"
+                "/DOutputBaseFilename=${PROJECT_NAME}-${APP_VERSION}-windows-${INSTALLER_ARCH}-setup"
+                "/DAppId=${INSTALLER_APP_ID}"
+                "${INSTALLER_SCRIPT}"
+            WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/../installer"
+            COMMENT "Creating Windows installer with Inno Setup"
+            VERBATIM
+        )
+    endif()
 endif()
 
-# Linux AppImage 打包
-option(CREATE_APPIMAGE "Create AppImage for Linux, linuxdeployqt is required." OFF)
-if(LINUX AND CREATE_APPIMAGE)
-    add_custom_command(
-        TARGET ${PROJECT_NAME} POST_BUILD
-        COMMAND linuxdeployqt
-        "$<TARGET_FILE_DIR:${PROJECT_NAME}>/${PROJECT_NAME}.desktop"
-        -appimage
-    )
+# macOS DMG 打包（需要保证 create-dmg 可用）
+if(APPLE AND CMAKE_SYSTEM_NAME STREQUAL "Darwin")
+    option(CREATE_DMG "Create a macOS DMG package with create-dmg." OFF)
+    if(CREATE_DMG)
+        find_program(
+            CREATE_DMG_EXECUTABLE
+            NAMES create-dmg
+            HINTS
+                "$ENV{CREATE_DMG_DIR}"
+                "/opt/homebrew/bin"
+                "/usr/local/bin"
+        )
+        if(NOT CREATE_DMG_EXECUTABLE)
+            message(FATAL_ERROR "create-dmg not found. Install create-dmg, add it to PATH, or pass -DCREATE_DMG_EXECUTABLE=<path to create-dmg>.")
+        endif()
+        if(NOT DEPLOYQT_AFTER_BUILD)
+            message(WARNING "CREATE_DMG is enabled while DEPLOYQT_AFTER_BUILD is disabled; the DMG may not contain the Qt runtime files.")
+        endif()
+        if(CMAKE_SYSTEM_PROCESSOR MATCHES "arm64|aarch64")
+            set(DMG_ARCH "arm64")
+        else()
+            set(DMG_ARCH "x64")
+        endif()
+        set(DMG_SCRIPT               "${SCRIPTS_DIR}/create_dmg.sh")
+        set(DMG_OUTPUT_DIR           "${CMAKE_SOURCE_DIR}/dist")
+        set(DMG_OUTPUT_BASE_FILENAME "${PROJECT_NAME}-${APP_VERSION}-macos-${DMG_ARCH}")
+
+        add_custom_command(
+            TARGET ${PROJECT_NAME} POST_BUILD
+            COMMAND /bin/sh "${DMG_SCRIPT}"
+                "${CREATE_DMG_EXECUTABLE}"
+                "${PROJECT_NAME}"
+                "${APP_ICON}"
+                "$<TARGET_BUNDLE_DIR:${PROJECT_NAME}>"
+                "${DMG_OUTPUT_DIR}"
+                "${DMG_OUTPUT_BASE_FILENAME}"
+            WORKING_DIRECTORY "${SCRIPTS_DIR}"
+            COMMENT "Creating macOS DMG package with create-dmg"
+            VERBATIM
+        )
+    endif()
+endif()
+
+# Linux AppImage 打包（需要保证 linuxdeployqt 可用）
+if(LINUX)
+    option(CREATE_APPIMAGE "Create a Linux AppImage with linuxdeployqt." OFF)
+    if(CREATE_APPIMAGE)
+        find_program(
+            LINUXDEPLOYQT_EXECUTABLE
+            NAMES linuxdeployqt linuxdeployqt-continuous-x86_64.AppImage linuxdeployqt-continuous-x86_64
+            HINTS
+                "$ENV{LINUXDEPLOYQT_DIR}"
+                "/opt"
+                "/usr/local/bin"
+            PATH_SUFFIXES bin
+        )
+        if(NOT LINUXDEPLOYQT_EXECUTABLE)
+            message(FATAL_ERROR "linuxdeployqt not found. Install linuxdeployqt, add it to PATH, or pass -DLINUXDEPLOYQT_EXECUTABLE=<path to linuxdeployqt>.")
+        endif()
+        if(NOT DEPLOYQT_AFTER_BUILD)
+            message(WARNING "CREATE_APPIMAGE is enabled while DEPLOYQT_AFTER_BUILD is disabled; the AppImage may not contain the Qt runtime files.")
+        endif()
+        if(CMAKE_SYSTEM_PROCESSOR MATCHES "arm64|aarch64")
+            set(APPIMAGE_ARCH "arm64")
+        else()
+            set(APPIMAGE_ARCH "x64")
+        endif()
+        set(APPIMAGE_SCRIPT               "${SCRIPTS_DIR}/create_appimage.sh")
+        set(APPIMAGE_OUTPUT_DIR           "${CMAKE_SOURCE_DIR}/dist")
+        set(APPIMAGE_OUTPUT_BASE_FILENAME "${PROJECT_NAME}-${APP_VERSION}-linux-${APPIMAGE_ARCH}")
+
+        add_custom_command(
+            TARGET ${PROJECT_NAME} POST_BUILD
+            COMMAND /bin/sh "${APPIMAGE_SCRIPT}"
+                "${LINUXDEPLOYQT_EXECUTABLE}"
+                "$<TARGET_FILE_DIR:${PROJECT_NAME}>/${PROJECT_NAME}.desktop"
+                "${APPIMAGE_OUTPUT_DIR}"
+                "${APPIMAGE_OUTPUT_BASE_FILENAME}"
+            WORKING_DIRECTORY "${SCRIPTS_DIR}"
+            COMMENT "Creating Linux AppImage with linuxdeployqt"
+            VERBATIM
+        )
+    endif()
 endif()

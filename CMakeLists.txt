@@ -154,16 +154,13 @@ set(MZ_COMPRESS_ONLY ON)
 set(MZ_FETCH_LIBS OFF)
 add_subdirectory("${3RDPARTY_DIR}/minizip-ng")
 
-# 重定向目标文件输出目录
-set(CMAKE_RUNTIME_OUTPUT_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/bin")
-
 function(copy_runtime_dependencies TARGET_NAME)
     if(WIN32)
         add_custom_command(
             TARGET ${TARGET_NAME} POST_BUILD
             COMMAND ${CMAKE_COMMAND} -E copy_if_different
-            $<TARGET_RUNTIME_DLLS:${TARGET_NAME}>
-            "$<TARGET_FILE_DIR:${TARGET_NAME}>"
+                $<TARGET_RUNTIME_DLLS:${TARGET_NAME}>
+                "$<TARGET_FILE_DIR:${TARGET_NAME}>"
             COMMAND_EXPAND_LISTS
         )
     endif()
