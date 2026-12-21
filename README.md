@@ -120,6 +120,8 @@ Finally, due to an accident in my sophomore year, I suffered right-side hemipleg
 
 ## Support the Author
 
-![Donate QR Code](docs/assets/donate_pay.jpg)
+[![paypal_logo](docs/assets/pp-logo-200px.png)](https://www.paypal.com/paypalme/JaderoChan)
+
+You can donate me via PayPal: [paypal.me/JaderoChan](https://www.paypal.com/paypalme/JaderoChan)
 
 > Remember to leave a note

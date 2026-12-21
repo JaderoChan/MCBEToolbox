@@ -31,5 +31,6 @@
         <file>languages/zh.json</file>
         <file>images/wechatpay.png</file>
         <file>images/alipay.jpg</file>
+        <file>images/pp-logo-200px.png</file>
     </qresource>
 </RCC>
