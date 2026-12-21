@@ -6,6 +6,7 @@ class QComboBox;
 class QLabel;
 class QRadioButton;
 class AboutCardWidget;
+class DonateCardWidget;
 
 class SettingsWidget : public AdaptiveWidget
 {
@@ -20,11 +21,12 @@ protected:
 private:
     void rebuildLanguageCombo();
 
-    QLabel*          languageLabel_       = nullptr;
-    QComboBox*       languageCombo_       = nullptr;
-    QLabel*          colorSchemeLabel_    = nullptr;
-    QRadioButton*    colorSchemeAutoBtn_  = nullptr;
-    QRadioButton*    colorSchemeLightBtn_ = nullptr;
-    QRadioButton*    colorSchemeDarkBtn_  = nullptr;
-    AboutCardWidget* aboutCard_           = nullptr;
+    QLabel*           languageLabel_       = nullptr;
+    QComboBox*        languageCombo_       = nullptr;
+    QLabel*           colorSchemeLabel_    = nullptr;
+    QRadioButton*     colorSchemeAutoBtn_  = nullptr;
+    QRadioButton*     colorSchemeLightBtn_ = nullptr;
+    QRadioButton*     colorSchemeDarkBtn_  = nullptr;
+    AboutCardWidget*  aboutCard_           = nullptr;
+    DonateCardWidget* donateCard_          = nullptr;
 };

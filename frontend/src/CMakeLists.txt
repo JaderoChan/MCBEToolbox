@@ -24,6 +24,7 @@ set(
     ./app/block_list_widget.h
     ./app/block_textures_extractor.h
     ./app/block_usage_widget.h
+    ./app/donate_card_widget.h
     ./app/extended_block_list_widget.h
     ./app/extended_block_usage_widget.h
     ./app/fallback_block_selector.h
@@ -78,6 +79,7 @@ set(
     ./app/block_list_widget.cpp
     ./app/block_textures_extractor.cpp
     ./app/block_usage_widget.cpp
+    ./app/donate_card_widget.cpp
     ./app/extended_block_list_widget.cpp
     ./app/extended_block_usage_widget.cpp
     ./app/fallback_block_selector.cpp

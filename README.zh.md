@@ -11,45 +11,19 @@
 
 [**简体中文** | [English](README.md)]
 
-一个面向 **Minecraft 基岩版（MCBE）** 内容创作者的工具箱：将图片 / 视频 / GIF 转换为方块图片、方块视频、像素画结构文件或函数文件；对 NBT 文件进行读写、互转 Java 版与基岩版的 NBT、SNBT 的序列化与反序列化等。
+一个面向 **Minecraft 基岩版（MCBE）** 内容创作者的工具箱：将 图片 / 视频 / GIF 转换为方块图片、方块视频、像素画结构文件或函数文件；对 NBT 文件进行读写、互转 Java 版与基岩版的 NBT、SNBT 的序列化与反序列化等。
 
-## 目录
-
-- [MCBE Toolbox](#mcbe-toolbox)
-    - [目录](#目录)
-    - [简介](#简介)
-    - [功能](#功能)
-    - [界面截图](#界面截图)
-    - [构建](#构建)
-        - [环境需求](#环境需求)
-        - [获取源码](#获取源码)
-        - [配置与构建](#配置与构建)
-        - [CMake 选项](#cmake-选项)
-    - [技术栈与第三方库](#技术栈与第三方库)
-    - [已知限制与规划](#已知限制与规划)
-    - [许可证](#许可证)
-    - [作者信息](#作者信息)
-
-## 简介
-
-MCBE Toolbox 由后端库（`backend/`）与 Qt6 前端界面（`frontend/`）组成：后端负责图像 / 视频采样、方块颜色匹配、NBT 结构与函数生成等核心算法，前端提供可视化的参数配置、方块选择、进度展示与 NBT 编辑能力。
-
-## 功能
+## 特点
 
 - **方块图片 / 视频生成器**：将图片转换为方块拼图（PNG），将视频转换为方块拼图视频（MP4）。
-- **像素画生成器**：将图片 / 视频 / GIF 转换为 Minecraft 基岩版结构文件（`.mcstructure`）或函数文件（`.mcfunction`）打包的行为包（`.mcpack`），支持单文件与逐帧拆分两种模式。（当前前端仅提供逐帧拆分模式）
+- **像素画生成器**：将 图片 / 视频 / GIF 转换为 Minecraft 基岩版结构文件（`.mcstructure`）或函数文件（`.mcfunction`）打包的 **MC Pack**，支持单文件与逐帧拆分两种模式。（当前前端仅提供逐帧拆分模式）
 - **方块筛选与管理**：按方块属性（透明、发光、重力等）筛选可用方块，支持 Fallback 方块（透明像素填充方块）与方块用量统计。
 - **NBT 编辑器**：查看与编辑 NBT 文件，NBT 与 SNBT 互转，大小端序转换，GZip 压缩 / 解压缩。
-- **多语言界面**：内置简体中文 / English，基于 [easy_translate](https://github.com/JaderoChan/easy_translate) 的运行时翻译系统，易于扩展更多语言。
-- **多线程生成**：生成任务在后台线程执行，支持进度展示与用户随时取消。
-
-## 界面截图
-
-![像素画生成器](docs/assets/screenshots/pixel_art_generator_dark_zh.png)
-
-![方块图片/视频生成器](docs/assets/screenshots/block_image_generator_light_zh.png)
-
-![NBT 编辑器](docs/assets/screenshots/nbt_editor_dark_zh.png)
+- **辅助函数**：启用辅助函数后，会在 **MC Pack** 中嵌入一系列函数文件，玩家可通过这些函数在游戏中快速的生成/销毁结构，以及播放/暂停视频。
+- **多线程生成**：生成任务在后台线程执行，支持实时进度显示与中途取消功能。
+- **多语言界面**：内置 简体中文 / English，基于 [easy_translate](https://github.com/JaderoChan/easy_translate) 的运行时翻译系统，易于扩展更多语言。
+- **颜色主题**：内置亮色与暗色两种颜色主题，也可随系统自动变化。
+- **方块数据**：方块数据使用 Json 格式进行存储，与程序完全解耦，可运行时更新，易于后续更新方块数据或增加新的方块。
 
 ## 构建
 
@@ -57,16 +31,15 @@ MCBE Toolbox 由后端库（`backend/`）与 Qt6 前端界面（`frontend/`）�
 
 | 项目 | 要求 |
 | --- | --- |
-| 操作系统 | Windows 10+ / macOS / Linux（前端暂时没有对 Linux 做针对性适配） |
-| 编译器 | 支持 C++17 的编译器 |
+| 操作系统 | Windows 10+ / macOS / Linux（前端暂时没有对 Linux 做针对性适配，也没有预编译包，用户可下载源码自行编译） |
+| 编译器 | 支持 C++17 的编译器即可 |
 | CMake | 3.26 及以上 |
-| Qt | 6.7 及以上（`Widgets` 组件） |
-| OpenCV | `core`、`imgproc`、`imgcodecs`、`videoio` 组件（已随仓库提供，详见下文） |
-| Python 3 | 可选，用于部分构建辅助脚本（如 macOS 平台的 RPATH 修复、方块颜色数据生成） |
+| Qt | 6.7 及以上（仅依赖 `Widgets` 组件） |
+| Python 3 | 可选，用于构建的辅助脚本（如 macOS 平台的 RPATH 修复、方块颜色数据生成等） |
 
-其余第三方依赖（zlib、nlohmann/json、minizip-ng、mcnbt、easy_translate）已随仓库一同提供（位于 `3rdparty/` 目录下），无需额外安装；stb_image 与 nanoflann 为单头文件库，直接以源码形式放在 `backend/src/` 下。
+除 OpenCV 外的所有第三方依赖（zlib、nlohmann/json、minizip-ng、mcnbt、easy_translate）已随仓库一同提供（位于 `3rdparty/` 目录下），无需额外安装；stb_image 与 nanoflann 为单头文件库，直接以源码形式放在 `backend/src/` 下。
 
-OpenCV 的处理方式有所不同：为了**最大限度地优化最终可执行程序的体积**，MCBEToolbox 并未直接依赖官方发布的完整 OpenCV 构建（那样会引入大量本项目用不到的模块与第三方库）。`3rdparty/opencv` 是一个指向 [mcbetoolbox_opencv](https://github.com/JaderoChan/mcbetoolbox_opencv) 的 git 子模块 —— 它是 OpenCV 4.8.0 源码的精简版本，只保留本项目实际用到的 `core`/`imgproc`/`imgcodecs`/`videoio` 模块，并通过 `add_subdirectory()` 以纯静态库的方式编译。
+OpenCV 的处理方式有所不同：为了**最大限度地优化最终可执行程序的体积**，MCBEToolbox 并未直接依赖官方发布的完整 OpenCV 构建。`3rdparty/opencv` 是一个指向 [mcbetoolbox_opencv](https://github.com/JaderoChan/mcbetoolbox_opencv) 的 git 子模块 —— 它是 OpenCV 4.8.0 源码的精简版本，只保留本项目实际用到的 `core`/`imgproc`/`imgcodecs`/`videoio` 模块，并通过 `add_subdirectory()` 以纯静态库的方式编译。
 
 ### 获取源码
 
@@ -97,22 +70,29 @@ cmake --build build --config Release
 | `MCBT_ENABLE_LTO` | 为 Release 构建启用链接时优化（LTO/IPO） | `ON` | 工具链不支持时自动回退并给出警告 |
 | `MCBT_OPTIMIZE_FOR_SIZE` | Release 构建优先优化体积而非速度 | `OFF` | 配合静态链接 OpenCV 等大型依赖可显著减小产物体积 |
 | `KEEP_TERMINAL` | 保留程序控制台入口（用于开发调试） | `OFF` | 仅 **Windows** 平台下可用 |
-| `UPDATE_TRANSLATION_MAPPING_FILE` | 程序退出后自动提取文本翻译 ID 列表 | `OFF` | 仅用于开发阶段提取待翻译文本 |
+| `DUMP_TRANSLATION_ID` | 程序退出后自动提取文本翻译 ID 列表至可执行文件工作目录下 | `OFF` | 仅用于开发阶段提取待翻译文本 |
 | `EMBED_APP_MANIFEST` | 将 `app.manifest` 嵌入资源文件 | `OFF` | 仅 **Windows** 平台下可用 |
-| `DEPLOYQT_AFTER_BUILD` | 构建结束后自动执行 Qt 部署 | `ON` | 需要保证 `windeployqt` / `macdeployqt` 等工具可见 |
+| `DEPLOYQT_AFTER_BUILD` | 构建结束后自动执行 Qt 部署 | `ON` | 需要保证 `windeployqt` / `macdeployqt` / `linuxdeployqt` 工具可见 |
 | `CREATE_DMG` | 构建结束后进行 DMG 打包 | `OFF` | 仅 **macOS** 平台下可用，需要保证 `create-dmg` 工具可见 |
+| `CREATE_APPIMAGE` | 构建结束后进行 App Image 打包 | `OFF` | 仅 **Linux** 平台下可用，需要保证 `linuxdeployqt` 工具可见 |
 
 ## 技术栈与第三方库
 
-- 语言：C++17、CMake、Python 3（构建辅助脚本）
-- GUI 框架：[Qt 6](https://www.qt.io/)（Widgets）
-- 图像 / 视频处理：[OpenCV](https://github.com/opencv/opencv)，以精简且纯静态编译的子模块形式提供 —— [mcbetoolbox_opencv](https://github.com/JaderoChan/mcbetoolbox_opencv)
-- GIF 逐帧解码：[stb_image](https://github.com/nothings/stb)（单头文件）
-- 颜色匹配（KD-Tree 最近邻搜索）：[nanoflann](https://github.com/jlblancoc/nanoflann)（KD-Tree 库，单头文件）
-- JSON：[nlohmann/json](https://github.com/nlohmann/json)
-- NBT 读写：[mcnbt](https://github.com/JaderoChan/mcnbt)
+- 语言：C++17、CMake、Python 3
+- GUI 框架：[Qt 6](https://www.qt.io/)
+- 图像/视频处理：[OpenCV](https://github.com/opencv/opencv)，以精简且静态编译的子模块形式提供 —— [mcbetoolbox_opencv](https://github.com/JaderoChan/mcbetoolbox_opencv)
+- GIF 支持：[stb_image](https://github.com/nothings/stb)
+- 颜色匹配（KD-Tree 最近邻搜索）：[nanoflann](https://github.com/jlblancoc/nanoflann)
+- Json 支持：[nlohmann/json](https://github.com/nlohmann/json)
+- NBT 支持：[mcnbt](https://github.com/JaderoChan/mcnbt)
 - 压缩与打包：[zlib](https://github.com/madler/zlib)、[minizip-ng](https://github.com/zlib-ng/minizip-ng)
 - 运行时文本翻译：[easy_translate](https://github.com/JaderoChan/easy_translate)
+
+## 界面截图
+
+![像素画生成器](docs/assets/screenshots/pixel_art_generator_dark_zh.png)
+
+![NBT 编辑器](docs/assets/screenshots/nbt_editor_dark_zh.png)
 
 ## 已知限制与规划
 
@@ -120,8 +100,24 @@ cmake --build build --config Release
 
 ## 许可证
 
-本项目基于 [BSD 3-Clause 许可证](LICENSE) 开源。`3rdparty/` 下的第三方依赖各自保留其原始许可证（见各自目录下的 `LICENSE` 文件）。
+本项目基于 [BSD 3-Clause 许可证](LICENSE) 开源。
 
 ## 作者信息
 
-**頔珞 JaderoChan** · [GitHub](https://github.com/JaderoChan) · c_dl_cn@outlook.com
+**頔珞JaderoChan** · [GitHub](https://github.com/JaderoChan) · c_dl_cn@outlook.com
+
+## 有话说
+
+此项目绝大多数代码都是“古法编程”、“手工打造”，交互细节、界面一致性与程序性能都有良好表现。AI 插手内容最多的地方可能是本地化翻译和文档的编写（文档写起来真的比写代码还难受，或许是我的内心世界太丰富了，现有的人类语言没法表达出我的想法吧）。
+
+> 对于大量使用 AI 的项目我会在项目文档中明确注明，因为我希望我手搓的项目能与 AI 项目之间保持清晰的边界，或许我还没有准备好完全融入 AI 时代吧。
+
+此程序的图标是由 AI 生成 SVG 后由我修改得到的，不太漂亮，如果有大佬能帮忙制作新图标的话，不胜感激！另外，程序标题和某些硬造的名词（例如“像素画视频”）感觉也不够贴切和顺口，如果你有更好的想法可以联系我。
+
+最后，我因为大二的一场意外致使右侧肢体偏瘫，在没有健康身体和学历的情况下，找工作几乎是天方夜谭，而由于 AI 的到来，线上接单也越来越困难，一个月看不到一个订单已是家常便饭，这使我几乎丧失了经济来源。所以如果你认为这个项目对你有帮助的话，希望你能小小的支持一下，一杯奶茶就足够了，或者给项目点一个 star，这对我来说是巨大的鼓励！
+
+## 支持作者
+
+![捐赠收款码](docs/assets/donate_pay.jpg)
+
+> 记得留下备注

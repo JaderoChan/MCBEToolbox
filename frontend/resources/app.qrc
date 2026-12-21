@@ -29,5 +29,7 @@
         <file>languages/language_mapping.json</file>
         <file>languages/en.json</file>
         <file>languages/zh.json</file>
+        <file>images/wechatpay.png</file>
+        <file>images/alipay.jpg</file>
     </qresource>
 </RCC>

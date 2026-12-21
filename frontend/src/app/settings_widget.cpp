@@ -13,6 +13,7 @@
 
 #include <components/no_wheel_focus_filter.h>
 #include "about_card_widget.h"
+#include "donate_card_widget.h"
 
 SettingsWidget::SettingsWidget(QWidget* parent)
     : AdaptiveWidget(parent)
@@ -40,7 +41,8 @@ SettingsWidget::SettingsWidget(QWidget* parent)
         default:                                     colorSchemeAutoBtn_->setChecked(true);  break;
     }
 
-    aboutCard_ = new AboutCardWidget(this);
+    aboutCard_  = new AboutCardWidget(this);
+    donateCard_ = new DonateCardWidget(this);
 
     auto* colorSchemeButtonsWidget = new QWidget(this);
     auto* colorSchemeButtonsLayout = new QHBoxLayout(colorSchemeButtonsWidget);
@@ -61,19 +63,21 @@ SettingsWidget::SettingsWidget(QWidget* parent)
     optionsLayout->setColumnStretch(0, 0);
     optionsLayout->setColumnStretch(1, 1);
 
-    auto* content       = new QWidget;
-    auto* contentLayout = new QVBoxLayout(content);
+    auto* contentWidget = new QWidget;
+    auto* contentLayout = new QVBoxLayout(contentWidget);
     contentLayout->setContentsMargins(24, 24, 24, 24);
     contentLayout->setSpacing(16);
     contentLayout->addLayout(optionsLayout);
     contentLayout->addSpacing(8);
     contentLayout->addWidget(aboutCard_);
+    contentLayout->addSpacing(8);
+    contentLayout->addWidget(donateCard_);
     contentLayout->addStretch(1);
 
     auto* scrollArea = new QScrollArea(this);
     scrollArea->setWidgetResizable(true);
     scrollArea->setFrameShape(QFrame::NoFrame);
-    scrollArea->setWidget(content);
+    scrollArea->setWidget(contentWidget);
 
     auto* mainLayout = new QVBoxLayout(this);
     mainLayout->setContentsMargins(0, 0, 0, 0);
