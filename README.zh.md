@@ -64,7 +64,7 @@ MCBE Toolbox 由后端库（`backend/`）与 Qt6 前端界面（`frontend/`）�
 | OpenCV | `core`、`imgproc`、`imgcodecs`、`videoio` 组件（已随仓库提供，详见下文） |
 | Python 3 | 可选，用于部分构建辅助脚本（如 macOS 平台的 RPATH 修复、方块颜色数据生成） |
 
-其余第三方依赖（zlib、nlohmann/json、minizip-ng、mcnbt、easy_translate）已随仓库一同提供（位于 `3rdparty/` 目录下），无需额外安装。
+其余第三方依赖（zlib、nlohmann/json、minizip-ng、mcnbt、easy_translate）已随仓库一同提供（位于 `3rdparty/` 目录下），无需额外安装；stb_image 与 nanoflann 为单头文件库，直接以源码形式放在 `backend/src/` 下。
 
 OpenCV 的处理方式有所不同：为了**最大限度地优化最终可执行程序的体积**，MCBEToolbox 并未直接依赖官方发布的完整 OpenCV 构建（那样会引入大量本项目用不到的模块与第三方库）。`3rdparty/opencv` 是一个指向 [mcbetoolbox_opencv](https://github.com/JaderoChan/mcbetoolbox_opencv) 的 git 子模块 —— 它是 OpenCV 4.8.0 源码的精简版本，只保留本项目实际用到的 `core`/`imgproc`/`imgcodecs`/`videoio` 模块，并通过 `add_subdirectory()` 以纯静态库的方式编译。
 
@@ -107,6 +107,8 @@ cmake --build build --config Release
 - 语言：C++17、CMake、Python 3（构建辅助脚本）
 - GUI 框架：[Qt 6](https://www.qt.io/)（Widgets）
 - 图像 / 视频处理：[OpenCV](https://github.com/opencv/opencv)，以精简且纯静态编译的子模块形式提供 —— [mcbetoolbox_opencv](https://github.com/JaderoChan/mcbetoolbox_opencv)
+- GIF 逐帧解码：[stb_image](https://github.com/nothings/stb)（单头文件）
+- 颜色匹配（KD-Tree 最近邻搜索）：[nanoflann](https://github.com/jlblancoc/nanoflann)（KD-Tree 库，单头文件）
 - JSON：[nlohmann/json](https://github.com/nlohmann/json)
 - NBT 读写：[mcnbt](https://github.com/JaderoChan/mcnbt)
 - 压缩与打包：[zlib](https://github.com/madler/zlib)、[minizip-ng](https://github.com/zlib-ng/minizip-ng)
