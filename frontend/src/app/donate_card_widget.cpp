@@ -5,18 +5,14 @@
 #include <qfont.h>
 #include <qlabel.h>
 #include <qlayout.h>
-#include <qpalette.h>
 #include <qpushbutton.h>
 #include <qstackedwidget.h>
 
 #include <app_defines.h>
 
 DonateCardWidget::DonateCardWidget(QWidget* parent)
-    : AdaptiveWidget(parent)
+    : CardWidget(parent)
 {
-    setObjectName(QStringLiteral("DonateCardWidget"));
-    setAttribute(Qt::WA_StyledBackground, true);
-
     titleLabel_    = new QLabel(this);
     contentLabel_  = new QLabel(this);
     auto titleFont = titleLabel_->font();
@@ -97,13 +93,4 @@ void DonateCardWidget::refreshText()
 
     payWidget_->setFixedSize(hint);
     payWidget_->updateGeometry();
-}
-
-void DonateCardWidget::refreshColor()
-{
-    const auto base = qApp->palette().color(QPalette::Base);
-    setStyleSheet(QStringLiteral(
-        "#DonateCardWidget { background-color: rgb(%1, %2, %3); border: 1px solid rgba(127, 127, 127, 70); "
-        "border-radius: 10px; }"
-    ).arg(base.red()).arg(base.green()).arg(base.blue()));
 }

@@ -1,11 +1,12 @@
 #pragma once
 
-#include <components/adaptive_widget.h>
+#include <components/card_widget.h>
 
 class QLabel;
 class QStackedWidget;
 
-class DonateCardWidget : public AdaptiveWidget
+/** 展示捐赠信息（支持作者）的卡片控件。 */
+class DonateCardWidget : public CardWidget
 {
     Q_OBJECT
 
@@ -13,8 +14,7 @@ public:
     explicit DonateCardWidget(QWidget* parent = nullptr);
 
 protected:
-    void refreshText()  override;
-    void refreshColor() override;
+    void refreshText() override;
 
 private:
     QLabel*         titleLabel_      = nullptr;

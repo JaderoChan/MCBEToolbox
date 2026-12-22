@@ -39,6 +39,7 @@ set(
     ./app/update_installer.h
 
     ./components/adaptive_widget.h
+    ./components/card_widget.h
     ./components/code_text_edit.h
     ./components/color_scheme_manager.h
     ./components/file_drop_line_edit.h
@@ -96,6 +97,7 @@ set(
     ./app/update_installer.cpp
 
     ./components/adaptive_widget.cpp
+    ./components/card_widget.cpp
     ./components/code_text_edit.cpp
     ./components/color_scheme_manager.cpp
     ./components/file_drop_line_edit.cpp

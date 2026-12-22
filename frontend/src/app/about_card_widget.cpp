@@ -6,7 +6,6 @@
 #include <qfont.h>
 #include <qlabel.h>
 #include <qlayout.h>
-#include <qpalette.h>
 #include <qstandardpaths.h>
 #include <qtoolbutton.h>
 #include <qurl.h>
@@ -19,11 +18,8 @@
 #include "update_installer.h"
 
 AboutCardWidget::AboutCardWidget(QWidget* parent)
-    : AdaptiveWidget(parent)
+    : CardWidget(parent)
 {
-    setObjectName(QStringLiteral("AboutCardWidget"));
-    setAttribute(Qt::WA_StyledBackground, true);
-
     iconLabel_ = new QLabel(this);
     iconLabel_->setFixedSize(128, 128);
     iconLabel_->setScaledContents(true);
@@ -88,9 +84,6 @@ AboutCardWidget::AboutCardWidget(QWidget* parent)
     updater->setDownloadDir(QStringLiteral(APP_UPDATE_JSON_URL), updateDownloadDir);
     connect(updater, &QSimpleUpdater::downloadFinished, this, [](const QString& url, const QString& filePath)
     {
-        if (url != QStringLiteral(APP_UPDATE_JSON_URL))
-            return;
-
         UpdateInstaller installer;
         installer.setFilePath(filePath);
         installer.setDeleteAfterFinish(true);
@@ -121,11 +114,7 @@ void AboutCardWidget::refreshText()
 
 void AboutCardWidget::refreshColor()
 {
-    const auto base = qApp->palette().color(QPalette::Base);
-    setStyleSheet(QStringLiteral(
-        "#AboutCardWidget { background-color: rgb(%1, %2, %3); border: 1px solid rgba(127, 127, 127, 70); "
-        "border-radius: 10px; }"
-    ).arg(base.red()).arg(base.green()).arg(base.blue()));
+    CardWidget::refreshColor();
 
     const bool dark = ColorSchemeManager::instance().loadedColorScheme() == ColorSchemeManager::COLOR_SCHEME_DARK;
 
