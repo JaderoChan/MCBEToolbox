@@ -80,7 +80,7 @@ AboutCardWidget::AboutCardWidget(QWidget* parent)
 #endif
 
     auto* updater = QSimpleUpdater::getInstance();
-    updater->setModuleName(QStringLiteral(APP_UPDATE_JSON_URL), QStringLiteral(APP_TITLE));
+    updater->setModuleName(QStringLiteral(APP_UPDATE_JSON_URL), EASYTR(APP_TITLE));
     updater->setModuleVersion(QStringLiteral(APP_UPDATE_JSON_URL), QStringLiteral(APP_VERSION));
     updater->setNotifyOnUpdate(QStringLiteral(APP_UPDATE_JSON_URL), true);
     updater->setNotifyOnFinish(QStringLiteral(APP_UPDATE_JSON_URL), true);

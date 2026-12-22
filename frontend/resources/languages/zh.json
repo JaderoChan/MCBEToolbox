@@ -203,7 +203,7 @@
   "Yes": "是",
   "No": "否",
   "No updates are available for the moment": "当前没有可用更新",
-  "Congratulations! You are running the latest version of %1": "恭喜！你正在使用 %1 的最新版本",
+  "Congratulations! You are running the latest version of %1": "恭喜！你正在使用 “%1” 的最新版本",
   "Close": "关闭",
   "Updater": "更新程序",
   "Stop": "停止",
