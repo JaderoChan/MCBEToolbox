@@ -135,7 +135,7 @@ GeneratorOverlayWidget::GeneratorOverlayWidget(QWidget* parent)
     // 窗口样式与主布局。
     setObjectName(QStringLiteral("generatorOverlayWidget"));
     setAttribute(Qt::WA_StyledBackground, true);
-    setStyleSheet(QStringLiteral("#generatorOverlayWidget { background-color: rgba(8, 8, 8, 230); }"));
+    setStyleSheet(QStringLiteral("#generatorOverlayWidget { background-color: rgba(12, 12, 12, 220); }"));
 
     auto* mainLayout = new QVBoxLayout(this);
     mainLayout->setContentsMargins(0, 0, 0, 0);
