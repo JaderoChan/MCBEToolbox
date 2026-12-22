@@ -124,11 +124,10 @@ if(APPLE AND TARGET libpng)
     target_compile_options(libpng PRIVATE -include math.h)
 endif()
 foreach(_mcbt_ocv_module core imgproc imgcodecs videoio)
-    target_include_directories(
-        opencv_${_mcbt_ocv_module}
-        SYSTEM PUBLIC
-        "${3RDPARTY_DIR}/opencv/modules/${_mcbt_ocv_module}/include"
-        "${CMAKE_BINARY_DIR}"
+    target_include_directories(opencv_${_mcbt_ocv_module} SYSTEM
+        PUBLIC
+            "${3RDPARTY_DIR}/opencv/modules/${_mcbt_ocv_module}/include"
+            "${CMAKE_BINARY_DIR}"
     )
 endforeach()
 

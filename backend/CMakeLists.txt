@@ -1,7 +1,6 @@
 project(MCBEToolboxBackend)
 
-set(
-    HEADERS
+set(HEADERS
 
     ./include/base_factory.hpp
     ./include/block_image_factory.hpp
@@ -28,8 +27,8 @@ set(
     ./src/stb_image.h
     ./src/thread_pool.hpp
 )
-set(
-    SRCS
+set(SRCS
+
     ./src/assist_function_generator.cpp
     ./src/base_factory.cpp
     ./src/block_image_factory.cpp
@@ -55,14 +54,13 @@ set(PROJECT_SOURCES ${HEADERS} ${SRCS})
 add_library(${PROJECT_NAME} STATIC ${PROJECT_SOURCES})
 
 target_include_directories(${PROJECT_NAME} PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
-target_link_libraries(
-    ${PROJECT_NAME}
+target_link_libraries(${PROJECT_NAME}
     PUBLIC
-    opencv_core
-    opencv_imgcodecs
-    opencv_videoio
-    mcnbt::mcnbt
+        opencv_core
+        opencv_imgcodecs
+        opencv_videoio
+        mcnbt::mcnbt
     PRIVATE
-    nlohmann_json::nlohmann_json
-    MINIZIP::minizip
+        nlohmann_json::nlohmann_json
+        MINIZIP::minizip
 )
