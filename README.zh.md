@@ -34,10 +34,10 @@
 | 操作系统 | Windows 10+ / macOS / Linux（前端暂时没有对 Linux 做针对性适配，也没有预编译包，用户可下载源码自行编译） |
 | 编译器 | 支持 C++17 的编译器即可 |
 | CMake | 3.26 及以上 |
-| Qt | 6.7 及以上（仅依赖 `Widgets` 组件） |
+| Qt | 6.7 及以上（依赖 `Widgets` 与 `Network` 组件） |
 | Python 3 | 可选，用于构建的辅助脚本（如 macOS 平台的 RPATH 修复、方块颜色数据生成等） |
 
-除 OpenCV 外的所有第三方依赖（zlib、nlohmann/json、minizip-ng、mcnbt、easy_translate）已随仓库一同提供（位于 `3rdparty/` 目录下），无需额外安装；stb_image 与 nanoflann 为单头文件库，直接以源码形式放在 `backend/src/` 下。
+除 OpenCV 外的所有第三方依赖（zlib、nlohmann/json、minizip-ng、mcnbt、easy_translate、QSimpleUpdater）已随仓库一同提供（位于 `3rdparty/` 目录下），无需额外安装；stb_image 与 nanoflann 为单头文件库，直接以源码形式放在 `backend/src/` 下。
 
 OpenCV 的处理方式有所不同：为了**最大限度地优化最终可执行程序的体积**，MCBEToolbox 并未直接依赖官方发布的完整 OpenCV 构建。`3rdparty/opencv` 是一个指向 [mcbetoolbox_opencv](https://github.com/JaderoChan/mcbetoolbox_opencv) 的 git 子模块 —— 它是 OpenCV 4.8.0 源码的精简版本，只保留本项目实际用到的 `core`/`imgproc`/`imgcodecs`/`videoio` 模块，并通过 `add_subdirectory()` 以纯静态库的方式编译。
 
@@ -98,6 +98,7 @@ cmake --build build --config Release
 - NBT 支持：[mcnbt](https://github.com/JaderoChan/mcnbt)
 - 压缩与打包：[zlib](https://github.com/madler/zlib)、[minizip-ng](https://github.com/zlib-ng/minizip-ng)
 - 运行时文本翻译：[easy_translate](https://github.com/JaderoChan/easy_translate)
+- 程序自动更新：[QSimpleUpdater](https://github.com/alex-spataru/QSimpleUpdater)（通过 AI 进行了本地化适配与界面优化）
 
 ## 界面截图
 

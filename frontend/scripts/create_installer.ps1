@@ -55,7 +55,7 @@ $AppVersion  = $Matches[2]
 $frontendCMake = Get-Content -LiteralPath (Join-Path $RepoRoot "frontend\CMakeLists.txt") -Raw -Encoding UTF8
 $AppTitle     = Read-CMakeSetValue -Text $frontendCMake -Name "APP_TITLE"
 $AppPublisher = Read-CMakeSetValue -Text $frontendCMake -Name "APP_ORGANIZATION"
-$AppURL       = Read-CMakeSetValue -Text $frontendCMake -Name "APP_GITHUB_URL"
+$AppURL       = Read-CMakeSetValue -Text $frontendCMake -Name "APP_GITHUB_REPO_URL"
 
 $AppId = "99eb691c-9b80-4a8b-8ad9-acb182f6b0af"
 

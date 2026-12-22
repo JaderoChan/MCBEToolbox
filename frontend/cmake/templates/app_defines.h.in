@@ -15,7 +15,8 @@
 #define APP_AUTHOR                  "@APP_AUTHOR@"
 #define APP_CONTACT_EMAIL           "@APP_CONTACT_EMAIL@"
 #define APP_COPYRIGHT_TEXT          "@APP_COPYRIGHT_TEXT@"
-#define APP_GITHUB_URL              "@APP_GITHUB_URL@"
+#define APP_GITHUB_REPO_URL         "@APP_GITHUB_REPO_URL@"
+#define APP_UPDATE_JSON_URL         "@APP_UPDATE_JSON_URL@"
 #define APP_AUTHOR_PAYPAL_URL       "@APP_AUTHOR_PAYPAL_URL@"
 
 #define APP_LANGMAP_FILEPATH        ":/languages/language_mapping.json"

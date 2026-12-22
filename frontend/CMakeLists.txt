@@ -17,7 +17,8 @@ set(APP_VERSION             "${APP_VERSION_MAJOR}.${APP_VERSION_MINOR}.${APP_VER
 set(APP_AUTHOR              "頔珞JaderoChan")
 set(APP_CONTACT_EMAIL       "c_dl_cn@outlook.com")
 set(APP_COPYRIGHT_TEXT      "Copyright (c) 2026 JaderoChan")
-set(APP_GITHUB_URL          "https://github.com/JaderoChan/MCBEToolbox")
+set(APP_GITHUB_REPO_URL     "https://github.com/JaderoChan/MCBEToolbox")
+set(APP_UPDATE_JSON_URL     "https://jaderochan.github.io/app_updates/MCBEToolbox/default_updates.json")
 set(APP_AUTHOR_PAYPAL_URL   "https://www.paypal.com/paypalme/JaderoChan")
 
 ###############

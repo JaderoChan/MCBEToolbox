@@ -36,10 +36,10 @@ A toolbox for **Minecraft Bedrock Edition (MCBE)** content creators: convert ima
 | OS | Windows 10+ / macOS / Linux (the frontend has not yet been specifically adapted for Linux, and there are no prebuilt packages; users can download the source and build it themselves) |
 | Compiler | Any compiler supporting C++17 |
 | CMake | 3.26 or newer |
-| Qt | 6.7 or newer (only the `Widgets` component is required) |
+| Qt | 6.7 or newer (the `Widgets` and `Network` components are required) |
 | Python 3 | Optional, used for build helper scripts (e.g. macOS RPATH fix-up, block color data generation, etc.) |
 
-All third-party dependencies except OpenCV (zlib, nlohmann/json, minizip-ng, mcnbt, easy_translate) are provided with the repository (under `3rdparty/`), so no extra installation is required; stb_image and nanoflann are single-header libraries placed directly as source files under `backend/src/`.
+All third-party dependencies except OpenCV (zlib, nlohmann/json, minizip-ng, mcnbt, easy_translate, QSimpleUpdater) are provided with the repository (under `3rdparty/`), so no extra installation is required; stb_image and nanoflann are single-header libraries placed directly as source files under `backend/src/`.
 
 OpenCV is handled differently: in order to **minimize the size of the final executable as much as possible**, MCBEToolbox does not directly depend on the official full OpenCV build. `3rdparty/opencv` is a git submodule pointing to [mcbetoolbox_opencv](https://github.com/JaderoChan/mcbetoolbox_opencv) — a trimmed version of the OpenCV 4.8.0 source that keeps only the `core`/`imgproc`/`imgcodecs`/`videoio` modules actually used by this project, and is compiled as purely static libraries via `add_subdirectory()`.
 
@@ -100,6 +100,7 @@ Optional packaging steps, if enabled, run automatically after Qt deployment, and
 - NBT support: [mcnbt](https://github.com/JaderoChan/mcnbt)
 - Compression and packaging: [zlib](https://github.com/madler/zlib), [minizip-ng](https://github.com/zlib-ng/minizip-ng)
 - Runtime text translation: [easy_translate](https://github.com/JaderoChan/easy_translate)
+- Automatic updates: [QSimpleUpdater](https://github.com/alex-spataru/QSimpleUpdater) (The localization adaptation and interface optimization were carried out by AI)
 
 ## Screenshots
 

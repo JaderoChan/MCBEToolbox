@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200" role="img" aria-label="Sync Icon">
+  <circle cx="100" cy="100" r="94" fill="#EEEEEE" />
+  <g fill="none" stroke="#111111" stroke-width="14" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M 47.52 84.95 A 54.6 54.6 0 0 1 152.48 84.95" />
+    <path d="M 47.52 84.95 L 47.52 56.35" />
+    <path d="M 152.48 115.05 A 54.6 54.6 0 0 1 47.52 115.05" />
+    <path d="M 152.48 115.05 L 152.48 143.65" />
+  </g>
+</svg>

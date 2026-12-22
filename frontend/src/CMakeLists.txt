@@ -36,6 +36,7 @@ set(
     ./app/pixel_art_generator_page_widget.h
     ./app/pixel_art_generator_widget.h
     ./app/settings_widget.h
+    ./app/update_installer.h
 
     ./components/adaptive_widget.h
     ./components/code_text_edit.h
@@ -92,6 +93,7 @@ set(
     ./app/pixel_art_generator_page_widget.cpp
     ./app/pixel_art_generator_widget.cpp
     ./app/settings_widget.cpp
+    ./app/update_installer.cpp
 
     ./components/adaptive_widget.cpp
     ./components/code_text_edit.cpp
@@ -155,7 +157,11 @@ target_link_libraries(
     Qt${QT_VERSION_MAJOR}::Widgets
     easy_translate::easy_translate
     MCBEToolboxBackend
+    QSimpleUpdater
 )
+if(WIN32)
+    target_link_libraries(${PROJECT_NAME} PRIVATE shell32)
+endif()
 
 ###############
 # 配置生成目标 #
@@ -413,7 +419,7 @@ if(WIN32)
                 "/DAppVersion=${APP_VERSION}"
                 "/DAppExeName=${PROJECT_NAME}.exe"
                 "/DAppPublisher=${APP_ORGANIZATION}"
-                "/DAppURL=${APP_GITHUB_URL}"
+                "/DAppURL=${APP_GITHUB_REPO_URL}"
                 "/DSourceDir=$<TARGET_FILE_DIR:${PROJECT_NAME}>"
                 "/DOutputDir=${INSTALLER_OUTPUT_DIR}"
                 "/DAppIcon=${APP_ICON}"
