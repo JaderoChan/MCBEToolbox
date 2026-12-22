@@ -30,6 +30,7 @@
 #include <QJsonValue>
 #include <QMessageBox>
 #include <QRegularExpression>
+#include <QTextDocument>
 
 #include <easy_translate.hpp>
 
@@ -49,17 +50,31 @@ void setMessageBoxButtonText(
     buttonWidget->setText(trText(textId));
 }
 
+QString markdownToHtml(const QString& markdown)
+{
+  QTextDocument document;
+  document.setMarkdown(markdown, QTextDocument::MarkdownDialectGitHub);
+
+  QString html = document.toHtml();
+  static const QRegularExpression bodyPattern(
+    QStringLiteral("<body[^>]*>(.*)</body>"),
+    QRegularExpression::DotMatchesEverythingOption | QRegularExpression::CaseInsensitiveOption
+  );
+  const QRegularExpressionMatch bodyMatch = bodyPattern.match(html);
+  if (bodyMatch.hasMatch())
+    html = bodyMatch.captured(1);
+
+  return html.trimmed();
+}
+
 QString toRichText(const QString& text)
 {
   const QString trimmed = text.trimmed();
-  static const QRegularExpression htmlTag(QStringLiteral("<\\s*/?\\s*[a-zA-Z][^>]*>"));
+  static const QRegularExpression htmlTag(QStringLiteral("<\\s*/?\\s*[a-zA-Z][a-zA-Z0-9-]*(?:\\s[^<>]*)?/?\\s*>"));
   if (trimmed.contains(htmlTag))
     return trimmed;
 
-  QString rich = trimmed.toHtmlEscaped();
-  rich.replace(QStringLiteral("\r\n"), QStringLiteral("\n"));
-  rich.replace(QLatin1Char('\n'), QStringLiteral("<br/>"));
-  return rich;
+  return markdownToHtml(trimmed);
 }
 
 } // namespace
@@ -519,8 +534,7 @@ void Updater::setUpdateAvailable(const bool available)
     }
 
     if (!m_changelog.isEmpty()) {
-      text += QStringLiteral("<br/><br/><b>%1</b><br/>%2")
-                .arg(trText("Changelog:").toHtmlEscaped(), toRichText(m_changelog));
+      text += QStringLiteral("<br/><br/>%1").arg(toRichText(m_changelog));
     }
 
     box.setInformativeText(text);

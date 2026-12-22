@@ -200,7 +200,6 @@
   "Version %1 of %2 has been released!": "版本 %1（%2）已发布！",
   "Would you like to download the update now?": "是否立即下载更新？",
   "This is a mandatory update, exiting now will close the application.": "这是一个强制更新，现在退出将关闭应用程序。",
-  "Changelog:": "更新日志：",
   "Yes": "是",
   "No": "否",
   "No updates are available for the moment": "当前没有可用更新",
