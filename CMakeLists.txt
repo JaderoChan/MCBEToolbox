@@ -153,9 +153,13 @@ set(MZ_COMPRESS_ONLY ON)
 set(MZ_FETCH_LIBS    OFF)
 add_subdirectory("${3RDPARTY_DIR}/minizip-ng")
 
+# 配置 SimpleUpdater 库
 set(QSIMPLE_UPDATER_BUILD_TUTORIAL OFF CACHE BOOL "" FORCE)
 set(QSIMPLE_UPDATER_BUILD_TESTS    OFF CACHE BOOL "" FORCE)
 add_subdirectory("${3RDPARTY_DIR}/QSimpleUpdater")
+
+# 配置 LevelDB 库
+add_subdirectory("${3RDPARTY_DIR}/leveldb")
 
 function(copy_runtime_dependencies TARGET_NAME)
     if(WIN32)
