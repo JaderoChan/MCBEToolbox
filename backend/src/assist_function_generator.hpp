@@ -87,6 +87,8 @@ public:
     MCFunction generateClearOriginFunction()  const override;
     MCFunction generateBuildFunction()        const override;
     MCFunction generatePlayFunction()         const;
+    MCFunction generateSetLoopFunction()      const;
+    MCFunction generateUnsetLoopFunction()    const;
     MCFunction generatePauseFunction()        const;
     MCFunction generateStopFunction()         const;
     MCFunction generateWorkPerTickFunction1(const std::string& function1ContentPrefix) const;
@@ -95,7 +97,9 @@ public:
 
 private:
     const int         frameCount_;
-    const std::string scoreObjectName_;
+    const std::string frameIdxScoreObjName_;
     const std::string playingTag_;
+    const std::string loopTag_;
     const std::string playingTagId_;
+    const std::string oncePlayingTagId_;
 };

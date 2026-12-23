@@ -156,6 +156,8 @@ FactoryResult generateStructurePack(
             pack.addFunction("play",             funcGenerator.generatePlayFunction());
             pack.addFunction("pause",            funcGenerator.generatePauseFunction());
             pack.addFunction("stop",             funcGenerator.generateStopFunction());
+            pack.addFunction("setloop",          funcGenerator.generateSetLoopFunction());
+            pack.addFunction("unsetloop",        funcGenerator.generateUnsetLoopFunction());
 
             const auto content = funcGenerator.generateWorkPerTickFunction1Content();
             for (int i = 0; i < content.size(); ++i)
