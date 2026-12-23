@@ -47,28 +47,17 @@ QString LanguageManager::languageId(Language language)
 
 void LanguageManager::setLanguage(Language language)
 {
-    if (language_ != language)
-    {
-        language_ = language;
-        const auto loadedLanguage = language_ == LANGUAGE_AUTO ? systemLanguage() : language_;
-        if (loadedLanguage_ != loadedLanguage)
-        {
-            loadedLanguage_ = loadedLanguage;
-            loadLanguage();
-            emit loadedLanguageChanged(loadedLanguage_);
-        }
-        emit languageChanged(language_);
-    }
+    return instance().setLanguageImpl(language);
 }
 
-LanguageManager::Language LanguageManager::language() const
+LanguageManager::Language LanguageManager::language()
 {
-    return language_;
+    return instance().language_;
 }
 
-LanguageManager::Language LanguageManager::loadedLanguage() const
+LanguageManager::Language LanguageManager::loadedLanguage()
 {
-    return loadedLanguage_;
+    return instance().loadedLanguage_;
 }
 
 bool LanguageManager::eventFilter(QObject* obj, QEvent* e)
@@ -106,6 +95,22 @@ LanguageManager::LanguageManager()
         return;
     }
     loadLanguage();
+}
+
+void LanguageManager::setLanguageImpl(Language language)
+{
+    if (language_ != language)
+    {
+        language_ = language;
+        const auto loadedLanguage = language_ == LANGUAGE_AUTO ? systemLanguage() : language_;
+        if (loadedLanguage_ != loadedLanguage)
+        {
+            loadedLanguage_ = loadedLanguage;
+            loadLanguage();
+            emit loadedLanguageChanged(loadedLanguage_);
+        }
+        emit languageChanged(language_);
+    }
 }
 
 void LanguageManager::loadLanguage()

@@ -867,7 +867,7 @@ void SidebarWidget::setCurrentIndex(int index)
 
 void SidebarWidget::refreshToggleIcon()
 {
-    const bool dark = ColorSchemeManager::instance().loadedColorScheme() == ColorSchemeManager::COLOR_SCHEME_DARK;
+    const bool dark = ColorSchemeManager::loadedColorScheme() == ColorSchemeManager::COLOR_SCHEME_DARK;
     QPixmap toggleIcon;
     if (toggleIcon.loadFromData(
         dark ? MENU_PNG_LIGHT : MENU_PNG_DARK,

@@ -116,7 +116,7 @@ void AboutCardWidget::refreshColor()
 {
     CardWidget::refreshColor();
 
-    const bool dark = ColorSchemeManager::instance().loadedColorScheme() == ColorSchemeManager::COLOR_SCHEME_DARK;
+    const bool dark = ColorSchemeManager::loadedColorScheme() == ColorSchemeManager::COLOR_SCHEME_DARK;
 
     githubButton_->setStyleSheet(getNoFrameToolButtonStyleSheet());
     emailButton_->setStyleSheet(getNoFrameToolButtonStyleSheet());

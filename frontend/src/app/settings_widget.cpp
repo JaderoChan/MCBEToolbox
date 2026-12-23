@@ -34,7 +34,7 @@ SettingsWidget::SettingsWidget(QWidget* parent)
     colorSchemeButtonGroup->addButton(colorSchemeLightBtn_, ColorSchemeManager::COLOR_SCHEME_LIGHT);
     colorSchemeButtonGroup->addButton(colorSchemeDarkBtn_,  ColorSchemeManager::COLOR_SCHEME_DARK);
 
-    switch (ColorSchemeManager::instance().colorScheme())
+    switch (ColorSchemeManager::colorScheme())
     {
         case ColorSchemeManager::COLOR_SCHEME_LIGHT: colorSchemeLightBtn_->setChecked(true); break;
         case ColorSchemeManager::COLOR_SCHEME_DARK:  colorSchemeDarkBtn_->setChecked(true);  break;
@@ -87,11 +87,11 @@ SettingsWidget::SettingsWidget(QWidget* parent)
     connect(languageCombo_, &QComboBox::activated, this, [this](int index)
     {
         const auto language = static_cast<LanguageManager::Language>(languageCombo_->itemData(index).toInt());
-        LanguageManager::instance().setLanguage(language);
+        LanguageManager::setLanguage(language);
     });
     connect(colorSchemeButtonGroup, &QButtonGroup::idClicked, this, [](int id)
     {
-        ColorSchemeManager::instance().setColorScheme(static_cast<ColorSchemeManager::ColorScheme>(id));
+        ColorSchemeManager::setColorScheme(static_cast<ColorSchemeManager::ColorScheme>(id));
     });
 
     refreshText();
@@ -109,7 +109,7 @@ void SettingsWidget::refreshText()
 
 void SettingsWidget::rebuildLanguageCombo()
 {
-    const auto current = LanguageManager::instance().language();
+    const auto current = LanguageManager::language();
 
     languageCombo_->clear();
 

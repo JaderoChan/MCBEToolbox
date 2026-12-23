@@ -33,7 +33,7 @@ void PixelArtGeneratorWidget::refreshText()
 
 void PixelArtGeneratorWidget::refreshColor()
 {
-    if (ColorSchemeManager::instance().loadedColorScheme() == ColorSchemeManager::COLOR_SCHEME_DARK)
+    if (ColorSchemeManager::loadedColorScheme() == ColorSchemeManager::COLOR_SCHEME_DARK)
     {
         container_->setTabIcon(0, QIcon(QStringLiteral(":/icons/app/image_light.svg")));
         container_->setTabIcon(1, QIcon(QStringLiteral(":/icons/app/video_light.svg")));

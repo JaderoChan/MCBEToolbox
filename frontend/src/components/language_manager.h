@@ -28,11 +28,11 @@ public:
     static QString          languageId(Language language);
 
     /** 设置程序语言。 */
-    void     setLanguage(Language language);
+    static void     setLanguage(Language language);
     /** 获取程序语言。 */
-    Language language()       const;
+    static Language language();
     /** 获取实际加载中的语言（不包含 #LANGUAGE_AUTO）。 */
-    Language loadedLanguage() const;
+    static Language loadedLanguage();
 
 signals:
     /** 程序语言发生变化时发出。 */
@@ -49,6 +49,7 @@ private:
     LanguageManager(const LanguageManager&)           = delete;
     LanguageManager operator=(const LanguageManager&) = delete;
 
+    void setLanguageImpl(Language language);
     void loadLanguage();
 
     Language language_;

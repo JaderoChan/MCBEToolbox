@@ -24,11 +24,11 @@ public:
     static ColorScheme         systemColorScheme();
 
     /** 设置程序颜色模式。 */
-    void        setColorScheme(ColorScheme colorScheme);
+    static void        setColorScheme(ColorScheme colorScheme);
     /** 获取程序颜色模式。 */
-    ColorScheme colorScheme()       const;
+    static ColorScheme colorScheme();
     /** 获取实际加载的颜色模式（不包含 #COLOR_SCHEME_AUTO）。 */
-    ColorScheme loadedColorScheme() const;
+    static ColorScheme loadedColorScheme();
 
 signals:
     /** 程序颜色模式发生变化时发出。 */
@@ -42,6 +42,7 @@ private:
     ColorSchemeManager(const ColorSchemeManager&)           = delete;
     ColorSchemeManager operator=(const ColorSchemeManager&) = delete;
 
+    void setColorSchemeImpl(ColorScheme colorScheme);
     void loadColorScheme();
 
     ColorScheme colorScheme_;

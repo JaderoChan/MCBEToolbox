@@ -35,28 +35,17 @@ ColorSchemeManager::ColorScheme ColorSchemeManager::systemColorScheme()
 
 void ColorSchemeManager::setColorScheme(ColorScheme colorScheme)
 {
-    if (colorScheme_ != colorScheme)
-    {
-        colorScheme_ = colorScheme;
-        const auto loadedColorScheme = colorScheme_ == COLOR_SCHEME_AUTO ? systemColorScheme() : colorScheme_;
-        if (loadedColorScheme_ != loadedColorScheme)
-        {
-            loadedColorScheme_ = loadedColorScheme;
-            loadColorScheme();
-            emit loadedColorSchemeChanged(loadedColorScheme_);
-        }
-        emit colorSchemeChanged(colorScheme_);
-    }
+    return instance().setColorSchemeImpl(colorScheme);
 }
 
-ColorSchemeManager::ColorScheme ColorSchemeManager::colorScheme() const
+ColorSchemeManager::ColorScheme ColorSchemeManager::colorScheme()
 {
-    return colorScheme_;
+    return instance().colorScheme_;
 }
 
-ColorSchemeManager::ColorScheme ColorSchemeManager::loadedColorScheme() const
+ColorSchemeManager::ColorScheme ColorSchemeManager::loadedColorScheme()
 {
-    return loadedColorScheme_;
+    return instance().loadedColorScheme_;
 }
 
 ColorSchemeManager::ColorSchemeManager()
@@ -79,6 +68,22 @@ ColorSchemeManager::ColorSchemeManager()
     colorScheme_       = COLOR_SCHEME_AUTO;
     loadedColorScheme_ = systemColorScheme();
     loadColorScheme();
+}
+
+void ColorSchemeManager::setColorSchemeImpl(ColorScheme colorScheme)
+{
+    if (colorScheme_ != colorScheme)
+    {
+        colorScheme_ = colorScheme;
+        const auto loadedColorScheme = colorScheme_ == COLOR_SCHEME_AUTO ? systemColorScheme() : colorScheme_;
+        if (loadedColorScheme_ != loadedColorScheme)
+        {
+            loadedColorScheme_ = loadedColorScheme;
+            loadColorScheme();
+            emit loadedColorSchemeChanged(loadedColorScheme_);
+        }
+        emit colorSchemeChanged(colorScheme_);
+    }
 }
 
 void ColorSchemeManager::loadColorScheme()

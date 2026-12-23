@@ -102,7 +102,7 @@ void MainWidget::refreshText()
 
 void MainWidget::refreshColor()
 {
-    if (ColorSchemeManager::instance().loadedColorScheme() == ColorSchemeManager::COLOR_SCHEME_DARK)
+    if (ColorSchemeManager::loadedColorScheme() == ColorSchemeManager::COLOR_SCHEME_DARK)
     {
         auto palette     = qApp->palette();
         const auto color = palette.brush(QPalette::Window).color().lighter(128);
