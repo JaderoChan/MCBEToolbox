@@ -260,8 +260,7 @@ QString MCPackGeneratorOptionWidget::packDescription() const
 {
     if (autoFillPackDescription())
     {
-        const auto title               = QStringLiteral("%1 %2")
-            .arg(EASYTR("By MCBE Toolbox"))
+        const auto title               = QString(EASYTR("By MCBE Toolbox %1"))
             .arg(APP_VERSION);
         const auto inputFilePathSec    = QStringLiteral("%1: '%2'")
             .arg(EASYTR("Input File Path"))
