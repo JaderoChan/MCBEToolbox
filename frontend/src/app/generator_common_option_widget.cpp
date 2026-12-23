@@ -3,6 +3,7 @@
 #include <qcheckbox.h>
 #include <qcombobox.h>
 #include <qfiledialog.h>
+#include <qfileinfo.h>
 #include <qgridlayout.h>
 #include <qlabel.h>
 #include <qlayout.h>
@@ -12,6 +13,7 @@
 
 #include <components/file_drop_line_edit.h>
 #include <components/no_wheel_focus_filter.h>
+#include "app_configuration.h"
 #include "block_attribute_text.h"
 
 GeneratorCommonOptionWidget::GeneratorCommonOptionWidget(QWidget* parent)
@@ -324,11 +326,15 @@ void GeneratorCommonOptionWidget::onInputFileSelectorClicked()
     const auto filePath = QFileDialog::getOpenFileName(
         this,
         EASYTR("Select Input File"),
-        QString(),
+        appConfig.mainGroup.generatorLastOpenDirectory,
         QString::fromStdString(EASYTR(inputFileFilter_.toStdString()))
     );
     if (!filePath.isEmpty())
+    {
         setInputFilePath(filePath);
+        appConfig.mainGroup.generatorLastOpenDirectory = QFileInfo(filePath).dir().path();
+        appConfig.save(AppConfiguration::MainGroup);
+    }
 }
 
 void GeneratorCommonOptionWidget::setInputFilePath(const QString& filePath)

@@ -38,6 +38,8 @@ public:
         ColorSchemeManager::ColorScheme colorScheme;
         LanguageManager::Language       language;
         QByteArray                      windowGeometry;
+        QString                         generatorLastOpenDirectory;
+        QString                         nbtEditorLastOpenDirectory;
         bool                            sidebarExpanded;
         int                             sidebarCurrentIndex;
     } mainGroup;

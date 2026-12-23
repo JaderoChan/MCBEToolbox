@@ -16,6 +16,7 @@
 
 #include <mcnbt/mcnbt.hpp>
 
+#include <app/app_configuration.h>
 #include <components/code_text_edit.h>
 #include <components/stylesheet_table.h>
 #include "nbt_editor_tab_page.h"
@@ -224,17 +225,19 @@ void NbtEditorWidget::newNbt()
 
 void NbtEditorWidget::openNbt()
 {
-    const auto filePath =
-        QFileDialog::getOpenFileName(
-            this,
-            EASYTR("Select File"),
-            QString(),
-            QStringLiteral("%1 (*.dat *.mcstructure *.nbt *.schem *.schematic);;%2 (*)")
-                .arg(EASYTR("NBT File"))
-                .arg(EASYTR("All Files"))
-        );
+    const auto filePath = QFileDialog::getOpenFileName(
+        this,
+        EASYTR("Select File"),
+        appConfig.mainGroup.nbtEditorLastOpenDirectory,
+        QStringLiteral("%1 (*.dat *.mcstructure *.nbt *.schem *.schematic);;%2 (*)")
+            .arg(EASYTR("NBT File"))
+            .arg(EASYTR("All Files"))
+    );
     if (filePath.isEmpty())
         return;
+
+    appConfig.mainGroup.nbtEditorLastOpenDirectory = QFileInfo(filePath).dir().path();
+    appConfig.save(AppConfiguration::MainGroup);
 
     auto* page = NbtEditorTabPage::createFromFile(filePath, this);
     if (!page)

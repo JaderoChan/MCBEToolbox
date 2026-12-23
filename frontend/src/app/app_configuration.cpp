@@ -306,9 +306,11 @@ void AppConfiguration::reload()
     mainGroup.language            = qsettings
         .value(QStringLiteral("Language"),    LanguageManager::LANGUAGE_AUTO)
         .value<LanguageManager::Language>();
-    mainGroup.windowGeometry      = qsettings.value(QStringLiteral("WindowGeometry"),      QByteArray()).toByteArray();
-    mainGroup.sidebarExpanded     = qsettings.value(QStringLiteral("SidebarExpanded"),     true        ).toBool();
-    mainGroup.sidebarCurrentIndex = qsettings.value(QStringLiteral("SidebarCurrentIndex"), 0           ).toInt();
+    mainGroup.windowGeometry             = qsettings.value(QStringLiteral("WindowGeometry"),             QByteArray()).toByteArray();
+    mainGroup.generatorLastOpenDirectory = qsettings.value(QStringLiteral("GeneratorLastOpenDirectory"), QString()   ).toString();
+    mainGroup.nbtEditorLastOpenDirectory = qsettings.value(QStringLiteral("NbtEditorLastOpenDirectory"), QString()   ).toString();
+    mainGroup.sidebarExpanded            = qsettings.value(QStringLiteral("SidebarExpanded"),            true        ).toBool();
+    mainGroup.sidebarCurrentIndex        = qsettings.value(QStringLiteral("SidebarCurrentIndex"),        0           ).toInt();
 
     {
         QDir().mkpath(APP_CONFIG_DIRPATH);
@@ -358,11 +360,13 @@ void AppConfiguration::save(int groups) const
     if (hasGroup(groups, MainGroup))
     {
         QSettings qsettings;
-        qsettings.setValue(QStringLiteral("ColorScheme"),          mainGroup.colorScheme);
-        qsettings.setValue(QStringLiteral("Language"),             mainGroup.language);
-        qsettings.setValue(QStringLiteral("WindowGeometry"),       mainGroup.windowGeometry);
-        qsettings.setValue(QStringLiteral("SidebarExpanded"),      mainGroup.sidebarExpanded);
-        qsettings.setValue(QStringLiteral("SidebarCurrentIndex"),  mainGroup.sidebarCurrentIndex);
+        qsettings.setValue(QStringLiteral("ColorScheme"),                mainGroup.colorScheme);
+        qsettings.setValue(QStringLiteral("Language"),                   mainGroup.language);
+        qsettings.setValue(QStringLiteral("WindowGeometry"),             mainGroup.windowGeometry);
+        qsettings.setValue(QStringLiteral("GeneratorLastOpenDirectory"), mainGroup.generatorLastOpenDirectory);
+        qsettings.setValue(QStringLiteral("NbtEditorLastOpenDirectory"), mainGroup.nbtEditorLastOpenDirectory);
+        qsettings.setValue(QStringLiteral("SidebarExpanded"),            mainGroup.sidebarExpanded);
+        qsettings.setValue(QStringLiteral("SidebarCurrentIndex"),        mainGroup.sidebarCurrentIndex);
     }
 
     if (groups & (BlockImageImageGroup | BlockImageVideoGroup | PixelArtImageGroup | PixelArtVideoGroup))
