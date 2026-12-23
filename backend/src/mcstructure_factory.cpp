@@ -122,7 +122,7 @@ BaseFactory::ResultType MCStructureFactory::generateDetachMCStructure(
                 updateBlockUsageMap(id, count);
 
             const std::filesystem::path path = outDirPath /
-                fs_utils::pathFromUtf8(fileName.u8string() + "-" + std::to_string(frameIdx) + ".mcstructure");
+                fs_utils::pathFromUtf8(fileName.u8string() + "_" + std::to_string(frameIdx) + ".mcstructure");
             std::ofstream ofs(path, std::ios::binary | std::ios::trunc);
             if (!ofs)
             {

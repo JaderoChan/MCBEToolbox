@@ -14,7 +14,7 @@ class MCPack
 public:
     MCPack(
         std::filesystem::path filePath,
-        std::filesystem::path name,
+        std::string_view      name,
         std::string_view      description,
         std::string_view      nameSpace,
         Version               version = Version(1, 0, 0));
@@ -29,7 +29,7 @@ public:
 
     int                          getFormatVersion() const { return formatVersion_; }
     const std::filesystem::path& getFilePath()      const { return filePath_;      }
-    const std::filesystem::path& getName()          const { return name_;          }
+    const std::string&           getName()          const { return name_;          }
     const std::string&           getDescription()   const { return description_;   }
     const std::string&           getNameSpace()     const { return nameSpace_;     }
     const Version&               getVersion()       const { return version_;       }
@@ -71,7 +71,7 @@ private:
 
     int                   formatVersion_ = 2;
     std::filesystem::path filePath_;
-    std::filesystem::path name_;
+    std::string           name_;
     std::string           description_;
     std::string           nameSpace_;
     Version               version_;

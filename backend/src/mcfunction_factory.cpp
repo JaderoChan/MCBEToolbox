@@ -108,7 +108,7 @@ BaseFactory::ResultType MCFunctionFactory::generateDetachMCFunction(
                 if (i % MAX_COMMAND_COUNT_PER_MCFUNCTION == 0)
                 {
                     ++subIdx;
-                    snprintf(nameBuf, sizeof(nameBuf), "-%zu-%zu.mcfunction", frameIdx, subIdx);
+                    snprintf(nameBuf, sizeof(nameBuf), "_%zu_%zu.mcfunction", frameIdx, subIdx);
                     const std::filesystem::path path =
                         outDirPath / fs_utils::pathFromUtf8(fileName.u8string() + nameBuf);
                     if (file.is_open()) file.close();

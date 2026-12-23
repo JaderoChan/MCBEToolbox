@@ -6,9 +6,9 @@
 
 inline std::filesystem::path toFsPath(const QString& str)
 {
-#ifdef _WIN32
+#ifdef Q_OS_WIN
     return std::filesystem::path(str.toStdWString());
 #else
     return std::filesystem::path(str.toStdString());
-#endif // _WIN32
+#endif // Q_OS_WIN
 }

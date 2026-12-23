@@ -10,7 +10,6 @@
 #include <mz_zip_rw.h>       // mz_zip_writer_*
 #include <nlohmann/json.hpp> // nlohmann::json
 
-#include <format_string.hpp>
 #include "pack_icon_data.hpp"
 
 namespace
@@ -24,7 +23,7 @@ bool isDirectoryEmptyOfFiles(const std::filesystem::path& dirPath)
         return true;
 
     for (const auto& entry : std::filesystem::recursive_directory_iterator(
-             dirPath, std::filesystem::directory_options::skip_permission_denied, ec))
+        dirPath, std::filesystem::directory_options::skip_permission_denied, ec))
     {
         if (entry.is_regular_file(ec))
             return false;
@@ -36,12 +35,12 @@ bool isDirectoryEmptyOfFiles(const std::filesystem::path& dirPath)
 
 MCPack::MCPack(
         std::filesystem::path filePath,
-        std::filesystem::path name,
+        std::string_view      name,
         std::string_view      description,
         std::string_view      nameSpace,
         Version               version)
-    : filePath_(std::move(filePath)), name_(std::move(name)), description_(std::move(description))
-    , nameSpace_(std::move(nameSpace)), version_(std::move(version))
+    : filePath_(std::move(filePath)), name_(name), description_(description)
+    , nameSpace_(nameSpace), version_(version)
 {
     if (filePath_.empty())
     {
@@ -86,12 +85,12 @@ MCPack::~MCPack()
 
 std::filesystem::path MCPack::getFunctionsPath() const
 {
-    return contentPath_ / "functions" / nameSpace_;
+    return contentPath_ / "functions" / fs_utils::pathFromUtf8(nameSpace_);
 }
 
 std::filesystem::path MCPack::getStructuresPath() const
 {
-    return contentPath_ / "structures" / nameSpace_;
+    return contentPath_ / "structures" / fs_utils::pathFromUtf8(nameSpace_);
 }
 
 bool MCPack::addFunction(std::string_view relativePath, const std::vector<std::string>& mcfunction) const
@@ -186,15 +185,15 @@ bool MCPack::pack() const
     const nlohmann::json manifest = {
         {"format_version", formatVersion_},
         {"header", {
-            {"description",        escapeQuotes(description_)},
-            {"name",               escapeQuotes(name_.u8string())},
+            {"description",        description_},
+            {"name",               name_},
             {"uuid",               fs_utils::generateUuid4()},
             {"version",            {version_.major, version_.minor, version_.patch}},
             {"min_engine_version", {minVersion_.major, minVersion_.minor, minVersion_.patch}}
         }},
         {"modules", nlohmann::json::array({
             {
-                {"description", escapeQuotes(description_)},
+                {"description", description_},
                 {"type",        "data"},
                 {"uuid",        fs_utils::generateUuid4()},
                 {"version",     {version_.major, version_.minor, version_.patch}}

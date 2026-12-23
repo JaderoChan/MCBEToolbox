@@ -12,7 +12,8 @@
  *
  * @return 读取或解码失败时返回空图像。
  */
-cv::Mat imreadUnicode(const std::filesystem::path& path, int flags = cv::IMREAD_UNCHANGED);
+cv::Mat imreadUnicode(
+    const std::filesystem::path& path, int flags = cv::IMREAD_UNCHANGED);
 
 /**
  * 以 Unicode 安全的方式将写入图像。

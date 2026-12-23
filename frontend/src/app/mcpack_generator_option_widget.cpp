@@ -22,8 +22,7 @@ MCPackGeneratorOptionWidget::MCPackGeneratorOptionWidget(QWidget* parent)
     packTypeLabel_                = new QLabel(this);
     packTypeStructureButton_      = new QRadioButton(this);
     packTypeFunctionButton_       = new QRadioButton(this);
-    auto* packTypeWidget          = new QWidget(this);
-    auto* packTypeLayout          = new QHBoxLayout(packTypeWidget);
+    auto* packTypeLayout          = new QHBoxLayout();
     packTypeLayout->setContentsMargins(0, 0, 0, 0);
     packTypeLayout->addWidget(packTypeStructureButton_);
     packTypeLayout->addWidget(packTypeFunctionButton_);
@@ -37,8 +36,7 @@ MCPackGeneratorOptionWidget::MCPackGeneratorOptionWidget(QWidget* parent)
     packNameLabel_                = new QLabel(this);
     packNameInputer_              = new QLineEdit(this);
     packNameAutoFillCheck_        = new QCheckBox(this);
-    auto* packNameWidget          = new QWidget(this);
-    auto* packNameLayout          = new QHBoxLayout(packNameWidget);
+    auto* packNameLayout          = new QHBoxLayout();
     packNameLayout->setContentsMargins(0, 0, 0, 0);
     packNameLayout->setSpacing(2);
     packNameLayout->addWidget(packNameInputer_,       1);
@@ -47,8 +45,7 @@ MCPackGeneratorOptionWidget::MCPackGeneratorOptionWidget(QWidget* parent)
     packDescriptionLabel_         = new QLabel(this);
     packDescriptionInputer_       = new QLineEdit(this);
     packDescriptionAutoFillCheck_ = new QCheckBox(this);
-    auto* packDescriptionWidget   = new QWidget(this);
-    auto* packDescriptionLayout   = new QHBoxLayout(packDescriptionWidget);
+    auto* packDescriptionLayout   = new QHBoxLayout();
     packDescriptionLayout->setContentsMargins(0, 0, 0, 0);
     packDescriptionLayout->setSpacing(2);
     packDescriptionLayout->addWidget(packDescriptionInputer_,       1);
@@ -81,11 +78,11 @@ MCPackGeneratorOptionWidget::MCPackGeneratorOptionWidget(QWidget* parent)
     mainLayout->setVerticalSpacing(12);
     mainLayout->setColumnMinimumWidth(0, 128);
     mainLayout->addWidget(packTypeLabel_,              0, 0);
-    mainLayout->addWidget(packTypeWidget,              0, 1);
+    mainLayout->addLayout(packTypeLayout,              0, 1);
     mainLayout->addWidget(packNameLabel_,              1, 0);
-    mainLayout->addWidget(packNameWidget,              1, 1);
+    mainLayout->addLayout(packNameLayout,              1, 1);
     mainLayout->addWidget(packDescriptionLabel_,       2, 0);
-    mainLayout->addWidget(packDescriptionWidget,       2, 1);
+    mainLayout->addLayout(packDescriptionLayout,       2, 1);
     mainLayout->addWidget(packNamespaceLabel_,         3, 0);
     mainLayout->addWidget(packNamespaceInputer_,       3, 1);
     mainLayout->addWidget(packVersionLabel_,           4, 0);
@@ -162,6 +159,7 @@ void MCPackGeneratorOptionWidget::setPackName(const QString& name)
 {
     if (!isValidName(name) || packName() == name)
         return;
+
     const bool old = packNameInputer_->blockSignals(true);
     packNameInputer_->setText(name);
     packNameInputer_->blockSignals(old);
@@ -173,6 +171,7 @@ void MCPackGeneratorOptionWidget::setPackDescription(const QString& description)
 {
     if (packDescription() == description)
         return;
+
     const bool old = packDescriptionInputer_->blockSignals(true);
     packDescriptionInputer_->setText(description);
     packDescriptionInputer_->blockSignals(old);
@@ -184,6 +183,7 @@ void MCPackGeneratorOptionWidget::setPackNamespace(const QString& nameSpace)
 {
     if (!isValidNamespace(nameSpace) || packNamespace() == nameSpace)
         return;
+
     const bool old = packNamespaceInputer_->blockSignals(true);
     packNamespaceInputer_->setText(nameSpace);
     packNamespaceInputer_->blockSignals(old);
@@ -335,12 +335,12 @@ void MCPackGeneratorOptionWidget::refreshText()
     packTypeFunctionButton_->setText(EASYTR("Function Pack"));
 
     packNameLabel_->setText(EASYTR("Pack Name"));
-    packNameAutoFillCheck_->setText(EASYTR("Auto fill"));
     packNameInputer_->setPlaceholderText(EASYTR("Please input the pack name"));
+    packNameAutoFillCheck_->setText(EASYTR("Auto fill"));
 
     packDescriptionLabel_->setText(EASYTR("Pack Description"));
-    packDescriptionAutoFillCheck_->setText(EASYTR("Auto fill"));
     packDescriptionInputer_->setPlaceholderText(EASYTR("Please input the pack description"));
+    packDescriptionAutoFillCheck_->setText(EASYTR("Auto fill"));
 
     packNamespaceLabel_->setText(EASYTR("Pack Namespace"));
     packNamespaceInputer_->setPlaceholderText(EASYTR("Please input the pack namespace"));

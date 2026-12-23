@@ -61,7 +61,7 @@ AssistFunctionGenerator::AssistFunctionGenerator(
                 TickArea area;
                 area.from = {xFrom, 0, zFrom};
                 area.to   = {xTo,   0, zTo  };
-                area.name = formatString("\"{}_ticking_area_{}-{}\"", structureName_, row, col);
+                area.name = formatString("\"{}_ticking_area_{}_{}\"", structureName_, row, col);
                 tickingAreaList_.emplace_back(std::move(area));
             }
         }
@@ -254,7 +254,7 @@ VideoAssistFunctionGenerator::MCFunction VideoAssistFunctionGenerator::generateB
 {
     return MCFunction
     {
-        formatString("execute as {} at @s run structure load \"{}-{}\" ~ ~ ~", originTagId_, structureName_, 0)
+        formatString("execute as {} at @s run structure load \"{}_{}\" ~ ~ ~", originTagId_, structureName_, 0)
     };
 }
 
@@ -329,7 +329,7 @@ VideoAssistFunctionGenerator::generateWorkPerTickFunction1Content() const
                 break;
 
             function.emplace_back(formatString(
-                "execute as {} at @s if score @s {} matches {} run structure load \"{}-{}\" ~ ~ ~",
+                "execute as {} at @s if score @s {} matches {} run structure load \"{}_{}\" ~ ~ ~",
                 playingTagId_, scoreObjectName_, index, structureName_, index
             ));
         }

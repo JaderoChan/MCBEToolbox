@@ -239,7 +239,7 @@ void PixelArtGeneratorPageWidget::launchGenerateThread()
     option.assistFunctionEnabled     = mcpackOptionWidget_->assistFunctionEnabled();
     option.detachFileEnabled         = (mode_ == VideoMode);
     option.packOption.formatVersion  = 2;
-    option.packOption.name           = toFsPath(mcpackOptionWidget_->packName());
+    option.packOption.name           = mcpackOptionWidget_->packName().toStdString();
     option.packOption.desciption     = mcpackOptionWidget_->packDescription().toStdString();
     option.packOption.nameSpace      = mcpackOptionWidget_->packNamespace().toStdString();
     option.packOption.version        = mcpackOptionWidget_->packVersion();

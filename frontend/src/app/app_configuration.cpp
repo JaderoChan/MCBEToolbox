@@ -16,6 +16,7 @@
 #include <utils/debug_output.h>
 #include <utils/directory_scope.h>
 #include <utils/file_io.h>
+#include <utils/qstring_path.h>
 
 namespace
 {
@@ -237,12 +238,7 @@ nlohmann::json serializeMCPackOptionConfig(const AppConfiguration::MCPackOptionC
 
 bool dumpJsonToFile(const nlohmann::json& json, const QString& filePath)
 {
-#ifdef Q_OS_WIN
-    std::filesystem::path path(filePath.toStdWString());
-#else
-    std::filesystem::path path(filePath.toStdString());
-#endif // Q_OS_WIJ
-
+    const auto path = toFsPath(filePath);
     std::ofstream ofs(path);
     if (!ofs.is_open())
     {
@@ -256,12 +252,7 @@ bool dumpJsonToFile(const nlohmann::json& json, const QString& filePath)
 
 nlohmann::json loadJsonFromFile(const QString& filePath)
 {
-#ifdef Q_OS_WIN
-    std::filesystem::path path(filePath.toStdWString());
-#else
-    std::filesystem::path path(filePath.toStdString());
-#endif // Q_OS_WIN
-
+    const auto path = toFsPath(filePath);
     std::ifstream ifs(path);
     if (!ifs.is_open())
         return nlohmann::json(nlohmann::json::value_t::discarded);

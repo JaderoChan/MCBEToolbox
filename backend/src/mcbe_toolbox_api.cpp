@@ -138,34 +138,35 @@ FactoryResult generateStructurePack(
     std::string             message;
     if (option.detachFileEnabled)
     {
-        result = factory.generateDetachMCStructure(stream, pack.getStructuresPath(), pack.getName(), option.numThreads);
+        result = factory.generateDetachMCStructure(
+            stream, pack.getStructuresPath(), fs_utils::pathFromUtf8(pack.getName()), option.numThreads);
         if (result != BaseFactory::SUCCESS)
             message = factory.getErrorMessage();
 
         if (result == BaseFactory::SUCCESS && option.assistFunctionEnabled)
         {
-            const std::string structureName = option.packOption.nameSpace + ":" + option.packOption.name.u8string();
+            const std::string structureName = option.packOption.nameSpace + ":" + option.packOption.name;
             VideoAssistFunctionGenerator funcGenerator(
                 frameSize.width, frameSize.height, option.desiredSurface, structureName, frameCount);
-            pack.addFunction("setorigin",         funcGenerator.generateSetOriginFunction());
-            pack.addFunction("clearorigin",       funcGenerator.generateClearOriginFunction());
-            pack.addFunction("build",             funcGenerator.generateBuildFunction());
-            pack.addFunction("destroy",           funcGenerator.generateDestroyFunction());
-            pack.addFunction("movetowatchpoint",  funcGenerator.generateMoveToWatchPointFunction());
-            pack.addFunction("play",              funcGenerator.generatePlayFunction());
-            pack.addFunction("pause",             funcGenerator.generatePauseFunction());
-            pack.addFunction("stop",              funcGenerator.generateStopFunction());
+            pack.addFunction("setorigin",        funcGenerator.generateSetOriginFunction());
+            pack.addFunction("clearorigin",      funcGenerator.generateClearOriginFunction());
+            pack.addFunction("build",            funcGenerator.generateBuildFunction());
+            pack.addFunction("destroy",          funcGenerator.generateDestroyFunction());
+            pack.addFunction("movetowatchpoint", funcGenerator.generateMoveToWatchPointFunction());
+            pack.addFunction("play",             funcGenerator.generatePlayFunction());
+            pack.addFunction("pause",            funcGenerator.generatePauseFunction());
+            pack.addFunction("stop",             funcGenerator.generateStopFunction());
 
             const auto content = funcGenerator.generateWorkPerTickFunction1Content();
             for (int i = 0; i < content.size(); ++i)
-                pack.addFunction(formatString("work_per_tick_data/func-{}", i), content[i]);
+                pack.addFunction(formatString("work_per_tick_data/func_{}", i), content[i]);
 
-            const auto prefix = formatString("{}/work_per_tick_data/func-", option.packOption.nameSpace);
-            pack.addFunction("work_per_tick/func1", funcGenerator.generateWorkPerTickFunction1(prefix));
-            pack.addFunction("work_per_tick/func2", funcGenerator.generateWorkPerTickFunction2());
+            const auto prefix = formatString("{}/work_per_tick_data/func_", escapeQuotes(option.packOption.nameSpace));
+            pack.addFunction("work_per_tick/func_1", funcGenerator.generateWorkPerTickFunction1(prefix));
+            pack.addFunction("work_per_tick/func_2", funcGenerator.generateWorkPerTickFunction2());
 
-            pack.addTickFunction("work_per_tick/func1");
-            pack.addTickFunction("work_per_tick/func2");
+            pack.addTickFunction("work_per_tick/func_1");
+            pack.addTickFunction("work_per_tick/func_2");
         }
     }
     else
@@ -179,7 +180,7 @@ FactoryResult generateStructurePack(
         else
         {
             const std::filesystem::path& path =
-                pack.getStructuresPath() / fs_utils::pathFromUtf8(option.packOption.name.u8string() + ".mcstructure");
+                pack.getStructuresPath() / fs_utils::pathFromUtf8(option.packOption.name + ".mcstructure");
             std::ofstream ofs(path, std::ios::binary | std::ios::trunc);
             if (!ofs)
             {
@@ -203,7 +204,7 @@ FactoryResult generateStructurePack(
 
             if (result == BaseFactory::SUCCESS && option.assistFunctionEnabled)
             {
-                const std::string structureName = option.packOption.nameSpace + ":" + option.packOption.name.u8string();
+                const std::string structureName = option.packOption.nameSpace + ":" + option.packOption.name;
                 ImageAssistFunctionGenerator funcGenerator(
                     frameSize.width, frameSize.height, option.desiredSurface, structureName);
                 pack.addFunction("setorigin",        funcGenerator.generateSetOriginFunction());
@@ -244,7 +245,8 @@ FactoryResult generateFucntionPack(
     std::string             message;
     if (option.detachFileEnabled)
     {
-        result = factory.generateDetachMCFunction(stream, pack.getFunctionsPath(), pack.getName(), option.numThreads);
+        result = factory.generateDetachMCFunction(
+            stream, pack.getFunctionsPath(), fs_utils::pathFromUtf8(pack.getName()), option.numThreads);
         if (result != BaseFactory::SUCCESS)
             message = factory.getErrorMessage();
 
@@ -262,7 +264,7 @@ FactoryResult generateFucntionPack(
         {
             message = factory.getErrorMessage();
         }
-        else if (!pack.addFunction(option.packOption.name.u8string(), mcfunction))
+        else if (!pack.addFunction(option.packOption.name, mcfunction))
         {
             result  = BaseFactory::FAIL;
             message = "Failed to add the generated mcfunction to the pack";

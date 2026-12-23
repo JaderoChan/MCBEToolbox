@@ -21,6 +21,7 @@
 
 #include <components/code_text_edit.h>
 #include <components/stylesheet_table.h>
+#include <utils/qstring_path.h>
 #include "nbt_utils.h"
 #include "snbt_syntax_highlighter.h"
 
@@ -331,12 +332,7 @@ NbtEditorTabPage::NbtEditorTabPage(QWidget* parent)
 NbtEditorTabPage* NbtEditorTabPage::createFromFile(const QString& filePath, QWidget* parent)
 {
     // 读取文件。
-    std::filesystem::path path;
-#ifdef Q_OS_WIN
-    path = std::filesystem::path(filePath.toStdWString());
-#else
-    path = std::filesystem::path(filePath.toStdString());
-#endif // Q_OS_WIN
+    const auto path = toFsPath(filePath);
     std::ifstream ifs(path, std::ios::binary);
     if (!ifs.is_open())
     {
@@ -616,12 +612,7 @@ bool NbtEditorTabPage::saveNbt(const NbtFileInfo& fileInfo)
     if (!rootTag.isCompound() || !fileInfo.valid)
         return false;
 
-    std::filesystem::path path;
-#ifdef Q_OS_WIN
-    path = std::filesystem::path(fileInfo.filePath.toStdWString());
-#else
-    path = std::filesystem::path(fileInfo.filePath.toStdString());
-#endif // Q_OS_WIN
+    const auto path = toFsPath(fileInfo.filePath);
     std::ofstream ofs(path, std::ios::binary);
     if (!ofs.is_open())
     {
