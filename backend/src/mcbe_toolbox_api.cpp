@@ -147,25 +147,25 @@ FactoryResult generateStructurePack(
             const std::string structureName = option.packOption.nameSpace + ":" + option.packOption.name.u8string();
             VideoAssistFunctionGenerator funcGenerator(
                 frameSize.width, frameSize.height, option.desiredSurface, structureName, frameCount);
-            pack.addFunction("setOrigin",         funcGenerator.generateSetOriginFunction());
-            pack.addFunction("clearOrigin",       funcGenerator.generateClearOriginFunction());
+            pack.addFunction("setorigin",         funcGenerator.generateSetOriginFunction());
+            pack.addFunction("clearorigin",       funcGenerator.generateClearOriginFunction());
             pack.addFunction("build",             funcGenerator.generateBuildFunction());
             pack.addFunction("destroy",           funcGenerator.generateDestroyFunction());
-            pack.addFunction("moveToWatchPoint",  funcGenerator.generateMoveToWatchPointFunction());
+            pack.addFunction("movetowatchpoint",  funcGenerator.generateMoveToWatchPointFunction());
             pack.addFunction("play",              funcGenerator.generatePlayFunction());
             pack.addFunction("pause",             funcGenerator.generatePauseFunction());
             pack.addFunction("stop",              funcGenerator.generateStopFunction());
 
             const auto content = funcGenerator.generateWorkPerTickFunction1Content();
             for (int i = 0; i < content.size(); ++i)
-                pack.addFunction(formatString("workPerTickData/func-{}", i), content[i]);
+                pack.addFunction(formatString("work_per_tick_data/func-{}", i), content[i]);
 
-            const auto prefix = formatString("{}/workPerTickData/func-", option.packOption.nameSpace);
-            pack.addFunction("workPerTick/func1", funcGenerator.generateWorkPerTickFunction1(prefix));
-            pack.addFunction("workPerTick/func2", funcGenerator.generateWorkPerTickFunction2());
+            const auto prefix = formatString("{}/work_per_tick_data/func-", option.packOption.nameSpace);
+            pack.addFunction("work_per_tick/func1", funcGenerator.generateWorkPerTickFunction1(prefix));
+            pack.addFunction("work_per_tick/func2", funcGenerator.generateWorkPerTickFunction2());
 
-            pack.addTickFunction("workPerTick/func1");
-            pack.addTickFunction("workPerTick/func2");
+            pack.addTickFunction("work_per_tick/func1");
+            pack.addTickFunction("work_per_tick/func2");
         }
     }
     else
@@ -206,11 +206,11 @@ FactoryResult generateStructurePack(
                 const std::string structureName = option.packOption.nameSpace + ":" + option.packOption.name.u8string();
                 ImageAssistFunctionGenerator funcGenerator(
                     frameSize.width, frameSize.height, option.desiredSurface, structureName);
-                pack.addFunction("setOrigin",        funcGenerator.generateSetOriginFunction());
-                pack.addFunction("clearOrigin",      funcGenerator.generateClearOriginFunction());
+                pack.addFunction("setorigin",        funcGenerator.generateSetOriginFunction());
+                pack.addFunction("clearorigin",      funcGenerator.generateClearOriginFunction());
                 pack.addFunction("build",            funcGenerator.generateBuildFunction());
                 pack.addFunction("destroy",          funcGenerator.generateDestroyFunction());
-                pack.addFunction("moveToWatchPoint", funcGenerator.generateMoveToWatchPointFunction());
+                pack.addFunction("movetowatchpoint", funcGenerator.generateMoveToWatchPointFunction());
             }
         }
     }
