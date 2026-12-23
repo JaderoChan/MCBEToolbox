@@ -213,12 +213,12 @@ BaseFactory::ResultType BlockImageFactory::generateBlockImageHelper(
                 if (!surface.first.empty())
                 {
                     const std::filesystem::path texturePath = createTexturePath(surface.first);
-                    const std::string           textureKey  = texturePath.string();
+                    const std::string           textureKey  = texturePath.u8string();
 
                     // 如果当前材质还未被加载则将其加载至缓存中。
                     if (texturesCache.find(textureKey) == texturesCache.end())
                     {
-                        cv::Mat texture = cv::imread(texturePath.string());
+                        cv::Mat texture = imreadUnicode(texturePath, cv::IMREAD_UNCHANGED);
                         if (!texture.empty())
                             texture = convertColorToBgra(texture);
                         if (texture.empty())

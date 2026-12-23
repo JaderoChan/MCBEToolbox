@@ -10,9 +10,9 @@ cv::Mat imreadUnicode(const std::filesystem::path& path, int flags)
 {
 #ifdef _WIN32
     std::unique_ptr<fs_utils::AsciiSafeAlias> alias = std::make_unique<fs_utils::AsciiSafeAlias>(path);
-    return cv::imread(alias->path().string());
+    return cv::imread(alias->path().string(), flags);
 #else
-    return cv::imread(path.string());
+    return cv::imread(path.string(), flags);
 #endif // _WIN32
 }
 
