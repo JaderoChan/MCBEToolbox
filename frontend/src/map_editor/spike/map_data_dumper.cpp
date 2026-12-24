@@ -147,17 +147,32 @@ bool MapDataDumper::dump()
             (isNbt ? QStringLiteral(".nbt") : QStringLiteral(""));
         try
         {
-            writeFileContent<false>(outFilePath, it->value().data());
+            writeFileContent<false>(outFilePath, QByteArray::fromRawData(it->value().data(), it->value().size()));
             if (isNbt)
             {
-                const auto tag          = nbt::Tag::parse(it->value().data(), false).second;
-                const auto snbtFilePath = outDir.filePath(QString::fromStdString(name) + QStringLiteral(".txt"));
-                writeFileContent<true>(snbtFilePath, QString::fromStdString(tag.toSnbt(2, true, true)));
+                const auto snbtFilePath = outDir.filePath(QString::fromStdString(name)) + QStringLiteral(".snbt");
+                try
+                {
+                    const auto tag = nbt::Tag::parse(it->value().data(), it->value().size(), false).second;
+                    writeFileContent<true>(snbtFilePath, QString::fromStdString(tag.toSnbt(2, true, true)));
+                }
+                catch (std::exception& e)
+                {
+                    debugOut(
+                        qDebug(),
+                        "MapDataDumper::dump(): Failed to write SNBT to file '%1', error: '%2'.",
+                        snbtFilePath, e.what()
+                    );
+                }
             }
         }
-        catch (...)
+        catch (std::exception& e)
         {
-            debugOut(qDebug(), "MapDataDumper::dump(): Failed to write content to file '%1'.", outFilePath);
+            debugOut(
+                qDebug(),
+                "MapDataDumper::dump(): Failed to dump data to file '%1', error: '%2'.",
+                outFilePath, e.what()
+            );
         }
     }
 
