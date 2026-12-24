@@ -8,7 +8,7 @@ class CardWidget : public AdaptiveWidget
     Q_OBJECT
 
 public:
-    CardWidget(QWidget* parent = nullptr);
+    explicit CardWidget(QWidget* parent = nullptr);
 
 protected:
     void refreshColor();
