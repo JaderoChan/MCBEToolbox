@@ -100,7 +100,8 @@ Optional packaging steps, if enabled, run automatically after Qt deployment, and
 - NBT support: [mcnbt](https://github.com/JaderoChan/mcnbt)
 - Compression and packaging: [zlib](https://github.com/madler/zlib), [minizip-ng](https://github.com/zlib-ng/minizip-ng)
 - Runtime text translation: [easy_translate](https://github.com/JaderoChan/easy_translate)
-- Automatic updates: [QSimpleUpdater](https://github.com/alex-spataru/QSimpleUpdater) (The localization adaptation and interface optimization were carried out by AI)
+- Automatic updates: [QSimpleUpdater](https://github.com/alex-spataru/QSimpleUpdater) (The localization adaptation and interface optimization were carried out by AI [Modify Description](3rdparty/QSimpleUpdater/README.md))
+- Minecraft Bedrock archive LevelDB support: [Mojang/LevelDB](https://github.com/Mojang/leveldb)（Zlib support has been added through AI: [Modify Description](3rdparty/leveldb/README.md)）
 
 ## Screenshots
 

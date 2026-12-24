@@ -4,6 +4,8 @@
 
 #include "table/format.h"
 
+#include <cstring>
+
 #include "leveldb/env.h"
 #include "leveldb/options.h"
 #include "port/port.h"
@@ -138,6 +140,20 @@ Status ReadBlock(RandomAccessFile* file, const ReadOptions& options,
     case kZstdCompression: {
       size_t ulength = 0;
       if (!port::Zstd_GetUncompressedLength(data, n, &ulength)) {
+        // Older Minecraft Bedrock worlds stored standard zlib (with a 2-byte
+        // header) under type 0x2 before switching to zstd. Try that as a
+        // fallback so both generations remain readable.
+        std::string zbuf;
+        if (port::Zlib_Uncompress(data, n, &zbuf, /*raw=*/false)) {
+          ulength = zbuf.size();
+          char* ubuf = new char[ulength];
+          memcpy(ubuf, zbuf.data(), ulength);
+          delete[] buf;
+          result->data = Slice(ubuf, ulength);
+          result->heap_allocated = true;
+          result->cachable = true;
+          break;
+        }
         delete[] buf;
         return Status::Corruption("corrupted zstd compressed block length");
       }
@@ -147,6 +163,21 @@ Status ReadBlock(RandomAccessFile* file, const ReadOptions& options,
         delete[] ubuf;
         return Status::Corruption("corrupted zstd compressed block contents");
       }
+      delete[] buf;
+      result->data = Slice(ubuf, ulength);
+      result->heap_allocated = true;
+      result->cachable = true;
+      break;
+    }
+    case kZlibRawCompression: {
+      std::string zbuf;
+      if (!port::Zlib_Uncompress(data, n, &zbuf, /*raw=*/true)) {
+        delete[] buf;
+        return Status::Corruption("corrupted zlib compressed block contents");
+      }
+      size_t ulength = zbuf.size();
+      char* ubuf = new char[ulength];
+      memcpy(ubuf, zbuf.data(), ulength);
       delete[] buf;
       result->data = Slice(ubuf, ulength);
       result->heap_allocated = true;

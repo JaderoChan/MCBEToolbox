@@ -32,6 +32,9 @@
 #define ZSTD_STATIC_LINKING_ONLY  // For ZSTD_compressionParameters.
 #include <zstd.h>
 #endif  // HAVE_ZSTD
+#if HAVE_ZLIB
+#include <zlib.h>
+#endif  // HAVE_ZLIB
 
 #include <cassert>
 #include <condition_variable>  // NOLINT
@@ -196,6 +199,53 @@ inline bool Zstd_Uncompress(const char* input, size_t length, char* output) {
   (void)output;
   return false;
 #endif  // HAVE_ZSTD
+}
+
+// Decompress a zlib/deflate stream into *output. When `raw` is true the
+// 2-byte zlib header (and trailing checksum) are not expected, i.e. a raw
+// deflate stream as written by Minecraft Bedrock's LevelDB fork
+// (kZlibRawCompression).
+inline bool Zlib_Uncompress(const char* input, size_t length,
+                            std::string* output, bool raw = false) {
+#if HAVE_ZLIB
+  const int CHUNK = 64 * 1024;
+  int ret;
+  size_t have;
+  z_stream strm;
+  unsigned char out[CHUNK];
+  strm.zalloc = Z_NULL;
+  strm.zfree = Z_NULL;
+  strm.opaque = Z_NULL;
+  strm.avail_in = static_cast<uInt>(length);
+  strm.next_in = reinterpret_cast<Bytef*>(const_cast<char*>(input));
+  ret = inflateInit2(&strm, raw ? -15 : 15);
+  if (ret != Z_OK) {
+    return false;
+  }
+  do {
+    strm.avail_out = CHUNK;
+    strm.next_out = out;
+    ret = ::inflate(&strm, Z_NO_FLUSH);
+    if (ret == Z_NEED_DICT) {
+      ret = Z_DATA_ERROR;
+    }
+    if (ret < 0) {
+      (void)inflateEnd(&strm);
+      return false;
+    }
+    have = CHUNK - strm.avail_out;
+    output->append(reinterpret_cast<char*>(out), have);
+  } while (strm.avail_out == 0);
+  (void)inflateEnd(&strm);
+  return ret == Z_STREAM_END;
+#else
+  // Silence compiler warnings about unused arguments.
+  (void)input;
+  (void)length;
+  (void)output;
+  (void)raw;
+  return false;
+#endif  // HAVE_ZLIB
 }
 
 inline bool GetHeapProfile(void (*func)(void*, const char*, int), void* arg) {

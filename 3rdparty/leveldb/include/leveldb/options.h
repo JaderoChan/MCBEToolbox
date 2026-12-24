@@ -28,6 +28,9 @@ enum CompressionType {
   kNoCompression = 0x0,
   kSnappyCompression = 0x1,
   kZstdCompression = 0x2,
+  // Raw deflate stream (zlib without the 2-byte header), used by Mojang's
+  // Minecraft Bedrock LevelDB fork (`kZlibRawCompression = 0x4`).
+  kZlibRawCompression = 0x4,
 };
 
 // Options to control the behavior of a database (passed to DB::Open)

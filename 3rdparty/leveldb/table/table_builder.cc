@@ -183,6 +183,14 @@ void TableBuilder::WriteBlock(BlockBuilder* block, BlockHandle* handle) {
       }
       break;
     }
+
+    case kZlibRawCompression: {
+      // We only decompress raw-zlib blocks (Bedrock worlds); store new
+      // blocks uncompressed, which Bedrock's LevelDB also accepts.
+      block_contents = raw;
+      type = kNoCompression;
+      break;
+    }
   }
   WriteRawBlock(block_contents, type, handle);
   r->compressed_output.clear();

@@ -98,7 +98,8 @@ cmake --build build --config Release
 - NBT 支持：[mcnbt](https://github.com/JaderoChan/mcnbt)
 - 压缩与打包：[zlib](https://github.com/madler/zlib)、[minizip-ng](https://github.com/zlib-ng/minizip-ng)
 - 运行时文本翻译：[easy_translate](https://github.com/JaderoChan/easy_translate)
-- 程序自动更新：[QSimpleUpdater](https://github.com/alex-spataru/QSimpleUpdater)（通过 AI 进行了本地化适配与界面优化）
+- 程序自动更新：[QSimpleUpdater](https://github.com/alex-spataru/QSimpleUpdater)（通过 AI 进行了本地化适配与界面优化：[修改说明](3rdparty/QSimpleUpdater/README.md)）
+- 基岩版存档 LevelDB 支持：[Mojang/LevelDB](https://github.com/Mojang/leveldb)（通过 AI 增加了 Zlib 支持：[修改说明](3rdparty/leveldb/README.md)）
 
 ## 界面截图
 
