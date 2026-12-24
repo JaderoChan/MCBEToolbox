@@ -23,6 +23,7 @@ set(HEADERS
     ./app/block_list_widget.h
     ./app/block_textures_extractor.h
     ./app/block_usage_widget.h
+    ./app/dev_widget.h
     ./app/donate_card_widget.h
     ./app/extended_block_list_widget.h
     ./app/extended_block_usage_widget.h
@@ -50,6 +51,9 @@ set(HEADERS
     ./components/sidebar_widget.h
     ./components/stylesheet_table.h
     ./components/tabbed_page_widget.h
+
+    ./map_editor/spike/map_data_dumper.h
+    ./map_editor/spike/map_data_dumper_widget.h
 
     ./nbt_editor/nbt_editor_tab_page.h
     ./nbt_editor/nbt_editor_widget.h
@@ -79,6 +83,7 @@ set(SRCS
     ./app/block_list_widget.cpp
     ./app/block_textures_extractor.cpp
     ./app/block_usage_widget.cpp
+    ./app/dev_widget.cpp
     ./app/donate_card_widget.cpp
     ./app/extended_block_list_widget.cpp
     ./app/extended_block_usage_widget.cpp
@@ -107,6 +112,9 @@ set(SRCS
     ./components/sidebar_widget.cpp
     ./components/stylesheet_table.cpp
     ./components/tabbed_page_widget.cpp
+
+    ./map_editor/spike/map_data_dumper.cpp
+    ./map_editor/spike/map_data_dumper_widget.cpp
 
     ./nbt_editor/nbt_editor_tab_page.cpp
     ./nbt_editor/nbt_editor_widget.cpp
@@ -158,6 +166,7 @@ target_link_libraries(${PROJECT_NAME}
         easy_translate::easy_translate
         MCBEToolboxBackend
         QSimpleUpdater
+        leveldb
 )
 if(WIN32)
     target_link_libraries(${PROJECT_NAME} PRIVATE shell32)
@@ -182,12 +191,19 @@ if(WIN32)
 endif()
 
 # 程序退出时是否提取翻译ID列表。
-option(DUMP_TRANSLATION_ID "Dump all translation IDs to temp file." OFF)
+option(ENABLE_DUMP_TRANSLATION_ID "Dump all translation IDs to temp file." OFF)
 target_compile_definitions(${PROJECT_NAME}
     PRIVATE
-        $<$<BOOL:${DUMP_TRANSLATION_ID}>:EASY_TRANSLATE_COLLECT_TRANSLATION_ID>
-        $<$<BOOL:${DUMP_TRANSLATION_ID}>:DUMP_TRANSLATION_ID>
+        $<$<BOOL:${ENABLE_DUMP_TRANSLATION_ID}>:EASY_TRANSLATE_COLLECT_TRANSLATION_ID>
+        $<$<BOOL:${ENABLE_DUMP_TRANSLATION_ID}>:DUMP_TRANSLATION_ID_ENABLED>
 )
+
+option(
+    ENABLE_DEV_WIDGET
+    "If enabled, a new entry will be displayed in the sidebar, and the page corresponding to the new entry contain widgets related to development and testing"
+    OFF
+)
+target_compile_definitions(${PROJECT_NAME} PRIVATE $<$<BOOL:${ENABLE_DEV_WIDGET}>:DEV_WIDGET_ENABLED>)
 
 # 配置应用资源/属性。
 if(WIN32)

@@ -15,6 +15,8 @@
         <file>icons/app/block_image_generator_dark.svg</file>
         <file>icons/app/nbt_editor_light.svg</file>
         <file>icons/app/nbt_editor_dark.svg</file>
+        <file>icons/app/dev_light.svg</file>
+        <file>icons/app/dev_dark.svg</file>
         <file>icons/app/settings_light.svg</file>
         <file>icons/app/settings_dark.svg</file>
         <file>icons/app/image_light.svg</file>

@@ -300,6 +300,7 @@ void AppConfiguration::reload()
     mainGroup.windowGeometry             = qsettings.value(QStringLiteral("WindowGeometry"),             QByteArray()).toByteArray();
     mainGroup.generatorLastOpenDirectory = qsettings.value(QStringLiteral("GeneratorLastOpenDirectory"), QString()   ).toString();
     mainGroup.nbtEditorLastOpenDirectory = qsettings.value(QStringLiteral("NbtEditorLastOpenDirectory"), QString()   ).toString();
+    mainGroup.mapEditorLastOpenDirectory = qsettings.value(QStringLiteral("MapEditorLastOpenDirectory"), QString()   ).toString();
     mainGroup.sidebarExpanded            = qsettings.value(QStringLiteral("SidebarExpanded"),            true        ).toBool();
     mainGroup.sidebarCurrentIndex        = qsettings.value(QStringLiteral("SidebarCurrentIndex"),        0           ).toInt();
 
@@ -356,6 +357,7 @@ void AppConfiguration::save(int groups) const
         qsettings.setValue(QStringLiteral("WindowGeometry"),             mainGroup.windowGeometry);
         qsettings.setValue(QStringLiteral("GeneratorLastOpenDirectory"), mainGroup.generatorLastOpenDirectory);
         qsettings.setValue(QStringLiteral("NbtEditorLastOpenDirectory"), mainGroup.nbtEditorLastOpenDirectory);
+        qsettings.setValue(QStringLiteral("MapEditorLastOpenDirectory"), mainGroup.mapEditorLastOpenDirectory);
         qsettings.setValue(QStringLiteral("SidebarExpanded"),            mainGroup.sidebarExpanded);
         qsettings.setValue(QStringLiteral("SidebarCurrentIndex"),        mainGroup.sidebarCurrentIndex);
     }

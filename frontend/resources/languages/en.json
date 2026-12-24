@@ -233,5 +233,13 @@
   "Authentication Required": "Authentication Required",
   "Please provide the user name and password for the download location.": "Please provide the user name and password for the download location.",
   "User name:": "User name:",
-  "Password:": "Password:"
+  "Password:": "Password:",
+  "Developer": "Developer",
+  "Map Data Dumper": "Map Data Dumper",
+  "Map Directory:": "Map Directory:",
+  "Output Directory:": "Output Directory:",
+  "Dump Map Data": "Dump Map Data",
+  "Select Map Directory": "Select Map Directory",
+  "Dump Failed": "Dump Failed",
+  "Failed to dump the map data, please check the map directory and output directory.": "Failed to dump the map data, please check the map directory and output directory."
 }

@@ -233,5 +233,13 @@
   "Authentication Required": "需要身份验证",
   "Please provide the user name and password for the download location.": "请提供下载地址的用户名和密码。",
   "User name:": "用户名：",
-  "Password:": "密码："
+  "Password:": "密码：",
+  "Developer": "开发者",
+  "Map Data Dumper": "地图数据导出",
+  "Map Directory:": "地图目录：",
+  "Output Directory:": "输出目录：",
+  "Dump Map Data": "导出地图数据",
+  "Select Map Directory": "选择地图目录",
+  "Dump Failed": "导出失败",
+  "Failed to dump the map data, please check the map directory and output directory.": "导出地图数据失败，请检查地图目录和输出目录。"
 }

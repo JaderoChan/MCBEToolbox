@@ -66,9 +66,9 @@ int main(int argc, char* argv[])
 
     int ret = a.exec();
 
-#ifdef DUMP_TRANSLATION_ID
+#ifdef DUMP_TRANSLATION_ID_ENABLED
     easytr::dumpCollectedTranslationIds("./TranslationIds.json");
-#endif // DUMP_TRANSLATION_ID
+#endif // DUMP_TRANSLATION_ID_ENABLED
 
     return ret;
 }
