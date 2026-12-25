@@ -330,7 +330,7 @@ void AppConfiguration::reload()
                 : getDefaultMCPackOptionConfig();
         }
         {
-            constexpr QSize MAX_FRAME_SIZE = QSize(540, 360);
+            constexpr QSize MAX_FRAME_SIZE = QSize(160, 160);
             const nlohmann::json json = loadJsonFromFile(PIXEL_ART_VIDEO_CONFIG_FILEPATH);
             pixelArtVideoGroup.commonConfig =
                 json.contains("common_config")

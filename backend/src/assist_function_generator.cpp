@@ -101,17 +101,17 @@ AssistFunctionGenerator:: MCFunction AssistFunctionGenerator::generateSetOriginF
     const std::string needBaseTag = formatString("\"{}_need_base\"", structureName_);
 
     // 添加新的原点。
-    function.emplace_back(formatString("execute as @s at @s if block ~ ~-1 ~ minecraft:air run tag @s add {}",                needBaseTag));
-    function.emplace_back(formatString("execute as @s at @s if entity @s[tag={}] run setblock ~ ~-1 ~ glass",                 needBaseTag));
-    function.emplace_back(formatString("execute as @s at @s if entity @s[tag={}] run summon minecraft:armor_stand {} ~ ~ ~",  needBaseTag, baseOriginName_));
-    function.emplace_back(formatString("execute as @s at @s if entity @s[tag={}] run tag {} add {}",                          needBaseTag, baseOriginNameId_, originTag_));
-    function.emplace_back(formatString("execute as @s at @s if entity @s[tag={}] run tag @s remove {}",                       needBaseTag, needBaseTag));
-    function.emplace_back(formatString("execute as @s at @s if entity @s[tag=!{}] run summon minecraft:armor_stand {} ~ ~ ~", needBaseTag, normalOriginName_));
-    function.emplace_back(formatString("execute as @s at @s if entity @s[tag=!{}] run tag {} add {}",                         needBaseTag, normalOriginNameId_, originTag_));
+    function.emplace_back(formatString("execute if block ~ ~-1 ~ minecraft:air run tag @s add {}",                needBaseTag));
+    function.emplace_back(formatString("execute if entity @s[tag={}] run setblock ~ ~-1 ~ glass",                 needBaseTag));
+    function.emplace_back(formatString("execute if entity @s[tag={}] run summon minecraft:armor_stand {} ~ ~ ~",  needBaseTag, baseOriginName_));
+    function.emplace_back(formatString("execute if entity @s[tag={}] run tag {} add {}",                          needBaseTag, baseOriginNameId_, originTag_));
+    function.emplace_back(formatString("execute if entity @s[tag={}] run tag @s remove {}",                       needBaseTag, needBaseTag));
+    function.emplace_back(formatString("execute if entity @s[tag=!{}] run summon minecraft:armor_stand {} ~ ~ ~", needBaseTag, normalOriginName_));
+    function.emplace_back(formatString("execute if entity @s[tag=!{}] run tag {} add {}",                         needBaseTag, normalOriginNameId_, originTag_));
 
     // 添加新常加载区域。
     for (const auto& area : tickingAreaList_)
-        function.emplace_back(formatString("execute as {} at @s run tickingarea add {} {} {}", originTagId_, area.from.toString(), area.to.toString(), area.name));
+        function.emplace_back(formatString("execute at {} run tickingarea add {} {} {}", originTagId_, area.from.toString(), area.to.toString(), area.name));
 
     return function;
 }
@@ -125,8 +125,8 @@ AssistFunctionGenerator::MCFunction AssistFunctionGenerator::generateClearOrigin
         function.emplace_back(formatString("tickingarea remove {}", area.name));
 
     // 删除之前的原点。
-    function.emplace_back(formatString("execute as {} at @s if block ~ ~-1 ~ minecraft:glass run setblock ~ ~-1 ~ minecraft:air", baseOriginNameId_));
-    function.emplace_back(formatString("execute as {} run kill @s",                                                               originTagId_));
+    function.emplace_back(formatString("execute at {} if block ~ ~-1 ~ minecraft:glass run setblock ~ ~-1 ~ minecraft:air", baseOriginNameId_));
+    function.emplace_back(formatString("kill {}",                                                                           originTagId_));
 
     return function;
 }
@@ -174,7 +174,7 @@ AssistFunctionGenerator::MCFunction AssistFunctionGenerator::generateMoveToWatch
 
     return MCFunction
     {
-        formatString("execute as @s at {} run tp @s {} facing {}", originTagId_, watchPoint.toString(), anchorPoint.toString()),
+        formatString("execute at {} run tp @s {} facing {}", originTagId_, watchPoint.toString(), anchorPoint.toString()),
     };
 }
 
@@ -200,7 +200,7 @@ AssistFunctionGenerator::MCFunction AssistFunctionGenerator::generateDestroyFunc
 
                 const Position from(xFrom, 0, zFrom);
                 const Position to(xTo, 0, zTo);
-                function.emplace_back(formatString("execute as {} at @s run fill {} {} minecraft:air", originTagId_, from.toString(), to.toString()));
+                function.emplace_back(formatString("execute at {} run fill {} {} minecraft:air", originTagId_, from.toString(), to.toString()));
             }
         }
     }
@@ -217,7 +217,7 @@ AssistFunctionGenerator::MCFunction AssistFunctionGenerator::generateDestroyFunc
 
             const Position from = lineZ ? Position(0, 0, vFrom)              : Position(vFrom, 0, 0);
             const Position to   = lineZ ? Position(0, frameHeight_ - 1, vTo) : Position(vTo, frameHeight_ - 1, 0);
-            function.emplace_back(formatString("execute as {} at @s run fill {} {} minecraft:air", originTagId_, from.toString(), to.toString()));
+            function.emplace_back(formatString("execute at {} run fill {} {} minecraft:air", originTagId_, from.toString(), to.toString()));
         }
     }
     return function;
@@ -277,7 +277,7 @@ VideoAssistFunctionGenerator::MCFunction VideoAssistFunctionGenerator::generateB
 {
     return MCFunction
     {
-        formatString("execute as {} at @s run structure load \"{}_{}\" ~ ~ ~", originTagId_, structureName_, 0)
+        formatString("execute at {} run structure load \"{}_{}\" ~ ~ ~", originTagId_, structureName_, 0)
     };
 }
 
