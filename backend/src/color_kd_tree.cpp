@@ -4,13 +4,13 @@ ColorKdTree::ColorKdTree()
     : tree_(3, cloud_, AdaptorParams(10, AdaptorFlags::SkipInitialBuildIndex))
 {}
 
-ColorKdTree::ColorKdTree(const BlockDataMap& blocks, SurfaceDirection desiredSurface)
+ColorKdTree::ColorKdTree(const BlockDataMap& blocks, BlockSurface targetSurface)
     : ColorKdTree()
 {
-    rebuild(blocks, desiredSurface);
+    rebuild(blocks, targetSurface);
 }
 
-void ColorKdTree::rebuild(const BlockDataMap& blocks, SurfaceDirection desiredSurface)
+void ColorKdTree::rebuild(const BlockDataMap& blocks, BlockSurface targetSurface)
 {
     const std::size_t n = blocks.size();
     cloud_.pts.clear();
@@ -20,7 +20,7 @@ void ColorKdTree::rebuild(const BlockDataMap& blocks, SurfaceDirection desiredSu
 
     for (const auto& [id, block] : blocks)
     {
-        const auto textureColor = block->surfaceData.get(desiredSurface);
+        const auto textureColor = block->surfaceData.get(targetSurface);
         cloud_.pts.push_back(textureColor.second);
         blockDataVec_.emplace_back(id, block);
     }

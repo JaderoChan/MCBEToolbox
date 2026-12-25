@@ -1,6 +1,6 @@
 #pragma once
 
-#include <assert.h> // assert
+#include <cassert>  // assert
 #include <vector>   // std::vector
 
 #include <block.hpp>
@@ -45,10 +45,10 @@ public:
     using BlockDataVector = std::vector<BlockDataPair>;
 
     ColorKdTree();
-    ColorKdTree(const BlockDataMap& blocks, SurfaceDirection desiredSurface);
+    ColorKdTree(const BlockDataMap& blocks, BlockSurface targetSurface);
 
     // 更新参数并重新构建 KD 树。
-    void rebuild(const BlockDataMap& blocks, SurfaceDirection desiredSurface);
+    void rebuild(const BlockDataMap& blocks, BlockSurface targetSurface);
 
     // 判断 KD 树是否已构建。
     bool isBuilt() const;

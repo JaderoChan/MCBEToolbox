@@ -28,7 +28,7 @@ template <typename Factory>
 void applyBaseFactoryOptions(Factory& factory, const GeneratorCommonOption& option)
 {
     if (option.needUpdateBlocks) factory.setBlocks(option.blocks);
-    factory.setDesiredSurface(option.desiredSurface);
+    factory.setTargetSurface(option.targetSurface);
     factory.setFallbackBlock(option.fallbackBlock);
     factory.setProgressCallback(option.callback);
     factory.setUserData(option.userdata);
@@ -47,7 +47,7 @@ FactoryResult generateBlockImage(
     ImageOStream& stream, BlockImageFactory& factory, const BlockImageGeneratorOption& option)
 {
     if (!isStreamReady(stream))
-        return {BaseFactory::FAIL, {}, "The input stream is not opened or has arrived at the end"};
+        return {BaseFactory::Fail, {}, "The input stream is not opened or has arrived at the end"};
 
     applyBaseFactoryOptions(factory, option);
     factory.setTexturesDirPath(option.textureDirPath);
@@ -55,11 +55,11 @@ FactoryResult generateBlockImage(
     const std::filesystem::path& outFilePath = option.outFilePath;
     const std::filesystem::path& tempDir     = fs_utils::createUniqueHiddenTempDir(outFilePath);
     if (tempDir.empty())
-        return {BaseFactory::FAIL, {}, "Failed to create a temporary working directory"};
+        return {BaseFactory::Fail, {}, "Failed to create a temporary working directory"};
 #ifdef _WIN32
     std::unique_ptr<fs_utils::AsciiSafeAlias> tempDirAlias = std::make_unique<fs_utils::AsciiSafeAlias>(tempDir);
     if (tempDirAlias->path().empty())
-        return {BaseFactory::FAIL, {}, "Failed to create an ASCII-safe alias for the temporary working directory"};
+        return {BaseFactory::Fail, {}, "Failed to create an ASCII-safe alias for the temporary working directory"};
     const std::filesystem::path& tempDirRef = tempDirAlias->path();
 #else
     const std::filesystem::path& tempDirRef = tempDir;
@@ -68,7 +68,7 @@ FactoryResult generateBlockImage(
 
     const std::filesystem::path& tempFilePath = tempDirRef / outFilePath.filename();
 
-    BaseFactory::ResultType result = BaseFactory::FAIL;
+    BaseFactory::ResultType result = BaseFactory::Fail;
     std::string             message;
     if (option.generateVideo)
     {
@@ -77,10 +77,10 @@ FactoryResult generateBlockImage(
         {
             message = "option.generateVideo is true but 'stream' is not a VideoImageOStream";
             fprintf(stderr, "generateBlockImage() %s\n", message.c_str());
-            return {BaseFactory::FAIL, {}, message};
+            return {BaseFactory::Fail, {}, message};
         }
         result = factory.generateBlockVideo(*videoStream, tempFilePath, option.numThreads);
-        if (result != BaseFactory::SUCCESS)
+        if (result != BaseFactory::Success)
             message = factory.getErrorMessage();
     }
     else
@@ -90,26 +90,26 @@ FactoryResult generateBlockImage(
         {
             message = "option.generateVideo is false but 'stream' is not a SingleImageOStream";
             fprintf(stderr, "generateBlockImage() %s\n", message.c_str());
-            return {BaseFactory::FAIL, {}, message};
+            return {BaseFactory::Fail, {}, message};
         }
         cv::Mat image;
         result = factory.generateBlockImage(*singleStream, image);
-        if (result != BaseFactory::SUCCESS)
+        if (result != BaseFactory::Success)
         {
             message = factory.getErrorMessage();
         }
         else if (!imwriteUnicode(tempFilePath, image))
         {
-            result  = BaseFactory::FAIL;
+            result  = BaseFactory::Fail;
             message = "Failed to write the generated block image to the temporary file";
         }
     }
 
     const auto& usage = factory.getBlockUsageMap();
 
-    if (result == BaseFactory::SUCCESS && !fs_utils::moveFileReplacing(tempFilePath, outFilePath))
+    if (result == BaseFactory::Success && !fs_utils::moveFileReplacing(tempFilePath, outFilePath))
     {
-        result  = BaseFactory::FAIL;
+        result  = BaseFactory::Fail;
         message = "Failed to move the generated file to the output path";
     }
 
@@ -120,7 +120,7 @@ FactoryResult generateStructurePack(
     ImageOStream& stream, MCStructureFactory& factory, const MCPackGeneratorOption& option)
 {
     if (!isStreamReady(stream))
-        return {BaseFactory::FAIL, {}, "The input stream is not opened or has arrived at the end"};
+        return {BaseFactory::Fail, {}, "The input stream is not opened or has arrived at the end"};
 
     applyBaseFactoryOptions(factory, option);
 
@@ -129,25 +129,25 @@ FactoryResult generateStructurePack(
         option.packOption.nameSpace, option.packOption.version);
     configureMCPack(pack, option.packOption);
     if (!pack.isOk())
-        return {BaseFactory::FAIL, {}, "Failed to prepare the temporary MC Pack working directory"};
+        return {BaseFactory::Fail, {}, "Failed to prepare the temporary MC Pack working directory"};
 
     const auto frameSize  = stream.frameSize();
     const auto frameCount = stream.frameCount();
 
-    BaseFactory::ResultType result = BaseFactory::FAIL;
+    BaseFactory::ResultType result = BaseFactory::Fail;
     std::string             message;
     if (option.detachFileEnabled)
     {
         result = factory.generateDetachMCStructure(
             stream, pack.getStructuresPath(), fs_utils::pathFromUtf8(pack.getName()), option.numThreads);
-        if (result != BaseFactory::SUCCESS)
+        if (result != BaseFactory::Success)
             message = factory.getErrorMessage();
 
-        if (result == BaseFactory::SUCCESS && option.assistFunctionEnabled)
+        if (result == BaseFactory::Success && option.assistFunctionEnabled)
         {
             const std::string structureName = option.packOption.nameSpace + ":" + option.packOption.name;
             VideoAssistFunctionGenerator funcGenerator(
-                frameSize.width, frameSize.height, option.desiredSurface, structureName, frameCount);
+                frameSize.width, frameSize.height, option.targetSurface, structureName, frameCount);
             pack.addFunction("setorigin",        funcGenerator.generateSetOriginFunction());
             pack.addFunction("clearorigin",      funcGenerator.generateClearOriginFunction());
             pack.addFunction("build",            funcGenerator.generateBuildFunction());
@@ -175,7 +175,7 @@ FactoryResult generateStructurePack(
     {
         nbt::Tag mcstructure;
         result = factory.generateSingleMCStructure(stream, true, mcstructure);
-        if (result != BaseFactory::SUCCESS)
+        if (result != BaseFactory::Success)
         {
             message = factory.getErrorMessage();
         }
@@ -188,7 +188,7 @@ FactoryResult generateStructurePack(
             {
                 message = "Failed to create the file '" + path.u8string() + "'";
                 fprintf(stderr, "generateStructurePack() %s\n", message.c_str());
-                result = BaseFactory::FAIL;
+                result = BaseFactory::Fail;
             }
             else
             {
@@ -200,15 +200,15 @@ FactoryResult generateStructurePack(
                 {
                     message = std::string("Failed to dump the mcstructure: ") + e.what();
                     fprintf(stderr, "generateStructurePack() %s\n", message.c_str());
-                    result = BaseFactory::FAIL;
+                    result = BaseFactory::Fail;
                 }
             }
 
-            if (result == BaseFactory::SUCCESS && option.assistFunctionEnabled)
+            if (result == BaseFactory::Success && option.assistFunctionEnabled)
             {
                 const std::string structureName = option.packOption.nameSpace + ":" + option.packOption.name;
                 ImageAssistFunctionGenerator funcGenerator(
-                    frameSize.width, frameSize.height, option.desiredSurface, structureName);
+                    frameSize.width, frameSize.height, option.targetSurface, structureName);
                 pack.addFunction("setorigin",        funcGenerator.generateSetOriginFunction());
                 pack.addFunction("clearorigin",      funcGenerator.generateClearOriginFunction());
                 pack.addFunction("build",            funcGenerator.generateBuildFunction());
@@ -219,9 +219,9 @@ FactoryResult generateStructurePack(
     }
 
     const auto& usage = factory.getBlockUsageMap();
-    if (result == BaseFactory::SUCCESS && !pack.pack())
+    if (result == BaseFactory::Success && !pack.pack())
     {
-        result  = BaseFactory::FAIL;
+        result  = BaseFactory::Fail;
         message = "Failed to pack the generated contents into the .mcpack file";
     }
 
@@ -232,7 +232,7 @@ FactoryResult generateFucntionPack(
     ImageOStream& stream, MCFunctionFactory& factory, const MCPackGeneratorOption& option)
 {
     if (!isStreamReady(stream))
-        return {BaseFactory::FAIL, {}, "The input stream is not opened or has arrived at the end"};
+        return {BaseFactory::Fail, {}, "The input stream is not opened or has arrived at the end"};
 
     applyBaseFactoryOptions(factory, option);
 
@@ -241,18 +241,18 @@ FactoryResult generateFucntionPack(
         option.packOption.nameSpace, option.packOption.version);
     configureMCPack(pack, option.packOption);
     if (!pack.isOk())
-        return {BaseFactory::FAIL, {}, "Failed to prepare the temporary MC Pack working directory"};
+        return {BaseFactory::Fail, {}, "Failed to prepare the temporary MC Pack working directory"};
 
-    BaseFactory::ResultType result = BaseFactory::FAIL;
+    BaseFactory::ResultType result = BaseFactory::Fail;
     std::string             message;
     if (option.detachFileEnabled)
     {
         result = factory.generateDetachMCFunction(
             stream, pack.getFunctionsPath(), fs_utils::pathFromUtf8(pack.getName()), option.numThreads);
-        if (result != BaseFactory::SUCCESS)
+        if (result != BaseFactory::Success)
             message = factory.getErrorMessage();
 
-        if (result == BaseFactory::SUCCESS && option.assistFunctionEnabled)
+        if (result == BaseFactory::Success && option.assistFunctionEnabled)
         {
             // TODO
         }
@@ -262,13 +262,13 @@ FactoryResult generateFucntionPack(
         MCFunctionFactory::MCFunction mcfunction;
         result = factory.generateSingleMCFunction(stream, true, mcfunction);
         // TODO: 需要做 mcfunction 文件函数最大数量限制。
-        if (result != BaseFactory::SUCCESS)
+        if (result != BaseFactory::Success)
         {
             message = factory.getErrorMessage();
         }
         else if (!pack.addFunction(option.packOption.name, mcfunction))
         {
-            result  = BaseFactory::FAIL;
+            result  = BaseFactory::Fail;
             message = "Failed to add the generated mcfunction to the pack";
         }
         if (option.assistFunctionEnabled)
@@ -278,9 +278,9 @@ FactoryResult generateFucntionPack(
     }
 
     const auto& usage = factory.getBlockUsageMap();
-    if (result == BaseFactory::SUCCESS && !pack.pack())
+    if (result == BaseFactory::Success && !pack.pack())
     {
-        result  = BaseFactory::FAIL;
+        result  = BaseFactory::Fail;
         message = "Failed to pack the generated contents into the .mcpack file";
     }
 

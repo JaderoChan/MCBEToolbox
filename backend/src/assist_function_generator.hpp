@@ -9,15 +9,15 @@ struct Position
 {
     enum CoordType
     {
-        ABSOLUTE,
-        RELATIVE,
-        LOCAL
+        Absolute,
+        Relative,
+        Local
     };
 
     Position() = default;
     Position(int x, int y, int z) : x(x), y(y), z(z) {}
 
-    std::string toString(CoordType type = RELATIVE) const;
+    std::string toString(CoordType type = Relative) const;
 
     int x = 0;
     int y = 0;
@@ -31,7 +31,7 @@ public:
     using MCFunction = std::vector<std::string>;
 
     AssistFunctionGenerator(
-        int frameWidth, int frameHeight, SurfaceDirection surfaceDirection, std::string structureName);
+        int frameWidth, int frameHeight, BlockSurface targetSurface, std::string structureName);
     ~AssistFunctionGenerator() = default;
 
     virtual MCFunction generateSetOriginFunction()        const;
@@ -43,17 +43,17 @@ public:
 protected:
     static void subjoin(MCFunction& out, const MCFunction& supplement);
 
-    const int              frameWidth_;
-    const int              frameHeight_;
-    const SurfaceDirection surfaceDirection_;
-    const std::string      structureName_;
+    const int          frameWidth_;
+    const int          frameHeight_;
+    const BlockSurface targetSurface_;
+    const std::string  structureName_;
 
-    const std::string normalOriginName_;
-    const std::string normalOriginNameId_;
-    const std::string baseOriginName_;
-    const std::string baseOriginNameId_;
-    const std::string originTag_;
-    const std::string originTagId_;
+    const std::string  normalOriginName_;
+    const std::string  normalOriginNameId_;
+    const std::string  baseOriginName_;
+    const std::string  baseOriginNameId_;
+    const std::string  originTag_;
+    const std::string  originTagId_;
 
     struct TickArea
     {
@@ -77,10 +77,10 @@ public:
 class VideoAssistFunctionGenerator final : public AssistFunctionGenerator
 {
 public:
-    static constexpr std::size_t MAX_COMMAND_COUNT_PER_MCFUNCTION = 9000;
+    static constexpr std::size_t kMaxCommandCountPerFunction = 9000;
 
     VideoAssistFunctionGenerator(
-        int frameWidth, int frameHeight, SurfaceDirection surfaceDirection,
+        int frameWidth, int frameHeight, BlockSurface targetSurface,
         std::string structureName, int frameCount);
 
     MCFunction generateSetOriginFunction()    const override;

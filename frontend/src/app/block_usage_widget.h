@@ -30,8 +30,8 @@ public:
     void setBlocks(BlockDataMap blocks);
     const BlockDataMap& blocks() const;
 
-    void setSurfaceDirection(SurfaceDirection direction);
-    SurfaceDirection surfaceDirection() const;
+    void setTargetSurface(BlockSurface targetSurface);
+    BlockSurface targetSurface() const;
 
     void setBlockUsage(BlockUsageType usage);
     const BlockUsageType& blockUsage() const;
@@ -54,7 +54,7 @@ private:
     QIcon colorPreviewIcon(Rgb color);
 
     BlockDataMap     blocks_;
-    SurfaceDirection surfaceDirection_ = SURFACE_DIRECTION_UP;
+    BlockSurface     targetSurface_ = BlockSurface::Up;
     BlockUsageType   blockUsage_;
 
     SortMode         sortMode_    = IdAscendingSortMode;

@@ -11,29 +11,29 @@ class ColorSchemeManager : public QObject
 public:
     enum ColorScheme : int
     {
-        COLOR_SCHEME_AUTO,
-        COLOR_SCHEME_DARK,
-        COLOR_SCHEME_LIGHT
+        AutoScheme,
+        DarkScheme,
+        LightScheme
     };
-    static constexpr ColorScheme COLOR_SCHEME_FIRST    = COLOR_SCHEME_AUTO;
-    static constexpr ColorScheme COLOR_SCHEME_LAST     = COLOR_SCHEME_LIGHT;
-    static constexpr ColorScheme FALLBACK_COLOR_SCHEME = COLOR_SCHEME_DARK;
+    static constexpr ColorScheme FirstScheme    = AutoScheme;
+    static constexpr ColorScheme LastScheme     = LightScheme;
+    static constexpr ColorScheme FallbackScheme = DarkScheme;
 
     static ColorSchemeManager& instance();
-    /** 获取系统颜色模式；如果是不支持的模式返回 #FALLBACK_COLOR_SCHEME。 */
+    /** 获取系统颜色模式；如果是不支持的模式返回 #FallbackScheme。 */
     static ColorScheme         systemColorScheme();
 
     /** 设置程序颜色模式。 */
     static void        setColorScheme(ColorScheme colorScheme);
     /** 获取程序颜色模式。 */
     static ColorScheme colorScheme();
-    /** 获取实际加载的颜色模式（不包含 #COLOR_SCHEME_AUTO）。 */
+    /** 获取实际加载的颜色模式（不包含 #AutoScheme）。 */
     static ColorScheme loadedColorScheme();
 
 signals:
     /** 程序颜色模式发生变化时发出。 */
     void colorSchemeChanged(ColorScheme);
-    /** 仅当实际颜色模式发生变化时发出（不包含 #COLOR_SCHEME_AUTO）。 */
+    /** 仅当实际颜色模式发生变化时发出（不包含 #AutoScheme）。 */
     void loadedColorSchemeChanged(ColorScheme);
 
 private:

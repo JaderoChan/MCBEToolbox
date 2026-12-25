@@ -26,8 +26,8 @@ class NbtTreeView : public QTreeView
 {
     Q_OBJECT
 
-    static constexpr std::size_t LAZY_LOADING_THRESHOLD = 10000;
-    static constexpr std::size_t MAX_UNDO_STEP          = 100;
+    static constexpr std::size_t kLazyLoadingThreshold = 10000;
+    static constexpr std::size_t kMaxUndoStep          = 100;
 
 public:
     explicit NbtTreeView(QWidget* parent = nullptr);

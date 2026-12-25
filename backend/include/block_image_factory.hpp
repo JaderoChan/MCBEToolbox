@@ -14,15 +14,15 @@ class BlockImageFactory : public BaseFactory
 public:
     using BlockTextureMap = std::unordered_map<std::string, cv::Mat>;
 
-    static constexpr const char* DEFAULT_TEXTURES_DIR_PATH = "./textures";
+    static constexpr const char* kDefaultTexturesDirPath = "./textures";
     // 生成方块视频时，输入视频帧的最大尺寸。
-    static constexpr int VIDEO_FRAME_MAX_WIDTH  = 4096 / 16;
-    static constexpr int VIDEO_FRAME_MAX_HEIGHT = 2048 / 16;
+    static constexpr int kMaxVideoFrameWidth  = 4096 / 16;
+    static constexpr int kMaxVideoFrameHeight = 2048 / 16;
 
     BlockImageFactory(
         const BlockDataMap&          blocks,
-        SurfaceDirection             desiredSurface,
-        const std::filesystem::path& texturesDirPath = DEFAULT_TEXTURES_DIR_PATH);
+        BlockSurface                 targetSurface,
+        const std::filesystem::path& texturesDirPath = kDefaultTexturesDirPath);
 
     void setTexturesDirPath(const std::filesystem::path& texturesDirPath) { texturesDirPath_ = texturesDirPath; }
     std::filesystem::path getTexturesDirPath() const                      { return texturesDirPath_;            }

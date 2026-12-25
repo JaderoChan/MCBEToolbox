@@ -44,7 +44,7 @@ public:
     void setMaxFrameCountRange(int min, int max);
     void setNumThreadsRange(int min, int max);
 
-    void setSurfaceDirection(SurfaceDirection surfaceDirection);
+    void setTargetSurface(BlockSurface targetSurface);
     void setMaxFrameSize(const QSize& size);
     /** 如果传入 -1 则不限制帧数。 */
     void setMaxFrameCount(int count);
@@ -55,7 +55,7 @@ public:
     QString          inputFilePath()    const;
     /** @sa \ref OutputFileSelector::outputFilePath() */
     QString          outputFilePath(QString fileName = QString(), bool attachTimestamp = false) const;
-    SurfaceDirection surfaceDirection() const;
+    BlockSurface     targetSurface() const;
     BlockDataPair    fallbackBlock()    const;
     QSize            maxFrameSize()     const;
     /** 如果是不限制帧数返回 -1。 */
@@ -63,7 +63,7 @@ public:
     int              numThreads()       const;
 
 signals:
-    void surfaceDirectionChanged(SurfaceDirection surfaceDirection);
+    void targetSurfaceChanged(BlockSurface targetSurface);
     void maxFrameSizeChanged(QSize size);
     void maxFrameCountChanged(int maxFrameCount);
     void numThreadsChanged(int numThreads);
@@ -89,8 +89,8 @@ private:
     QLabel*                outputFileLabel_           = nullptr;
     OutputFileSelector*    outputFileSelector_        = nullptr;
 
-    QLabel*                surfaceDirectionLabel_     = nullptr;
-    QComboBox*             surfaceDirectionSelector_  = nullptr;
+    QLabel*                targetSurfaceLabel_        = nullptr;
+    QComboBox*             targetSurfaceSelector_     = nullptr;
 
     QLabel*                fallbackBlockLabel_        = nullptr;
     FallbackBlockSelector* fallbackBlockSelector_     = nullptr;

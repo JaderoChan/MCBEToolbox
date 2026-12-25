@@ -80,7 +80,7 @@ void DonateCardWidget::refreshText()
     paypalTipLabel_->setText(EASYTR("You can donate me via PayPal"));
 
     QSize hint;
-    if (LanguageManager::loadedLanguage() == LanguageManager::LANGUAGE_ZH)
+    if (LanguageManager::loadedLanguage() == LanguageManager::ZhLanguage)
     {
         payWidget_->setCurrentWidget(chinaPayWidget_);
         hint = chinaPayWidget_->sizeHint();

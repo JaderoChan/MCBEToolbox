@@ -273,8 +273,6 @@ bool NbtTreeView::changeItemValue(QStandardItem* item, nbt::Tag newValue)
                 text = QStringLiteral("[%1]: %2").arg(i).arg(newValue.getLong());
                 break;
             }
-            default:
-                return false;
         }
 
         item->setText(text);
@@ -695,9 +693,9 @@ QStandardItem* NbtTreeView::buildItem(
     if (value.isArray())
     {
         std::size_t count = value.size();
-        if (count > LAZY_LOADING_THRESHOLD)
+        if (count > kLazyLoadingThreshold)
         {
-            count = LAZY_LOADING_THRESHOLD;
+            count = kLazyLoadingThreshold;
             item->setData(true, IsPartLoadingRole);
         }
 
@@ -710,9 +708,9 @@ QStandardItem* NbtTreeView::buildItem(
     else if (value.isList())
     {
         std::size_t count = value.size();
-        if (count > LAZY_LOADING_THRESHOLD)
+        if (count > kLazyLoadingThreshold)
         {
-            count = LAZY_LOADING_THRESHOLD;
+            count = kLazyLoadingThreshold;
             item->setData(true, IsPartLoadingRole);
         }
 
@@ -748,7 +746,7 @@ void NbtTreeView::loadAllElement(QStandardItem* parentItem)
 
     if (tag->isArray())
     {
-        for (std::size_t i = LAZY_LOADING_THRESHOLD; i < tag->size(); ++i)
+        for (std::size_t i = kLazyLoadingThreshold; i < tag->size(); ++i)
         {
             auto* child = createArrayItem(tag, static_cast<qulonglong>(i));
             parentItem->appendRow(child);
@@ -756,7 +754,7 @@ void NbtTreeView::loadAllElement(QStandardItem* parentItem)
     }
     else
     {
-        for (std::size_t i = LAZY_LOADING_THRESHOLD; i < tag->size(); ++i)
+        for (std::size_t i = kLazyLoadingThreshold; i < tag->size(); ++i)
         {
             (void)buildItem(parentItem, false, QString(), static_cast<qulonglong>(i), tag->at(i));
         }
@@ -812,8 +810,6 @@ bool NbtTreeView::insertItem(QStandardItem* parentItem, nbt::Tag value, const QS
                 array.insert(array.begin() + static_cast<std::ptrdiff_t>(index), value.getLong());
                 break;
             }
-            default:
-                return false;
         }
 
         row = static_cast<int>(index);
@@ -1136,7 +1132,7 @@ void NbtTreeView::pushEditAction(EditAction action)
 
 void NbtTreeView::trimEditAction()
 {
-    while (undoStack_.size() > MAX_UNDO_STEP)
+    while (undoStack_.size() > kMaxUndoStep)
         undoStack_.pop_front();
 }
 

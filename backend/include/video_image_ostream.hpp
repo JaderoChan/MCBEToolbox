@@ -43,8 +43,8 @@ protected:
 
 private:
     bool      isEnd_    = false;
-    long long maxn_     = INVALID_VALUE;
-    long long frameIdx_ = INVALID_VALUE;
+    long long maxn_     = kInvalidValue;
+    long long frameIdx_ = kInvalidValue;
 
 #ifdef _WIN32
     std::unique_ptr<fs_utils::AsciiSafeAlias> pathAlias_;

@@ -16,13 +16,13 @@
 namespace
 {
 
-constexpr int   MAX_FRAME_COUNT_RANGE_MIN      = 1;
-constexpr int   MAX_FRAME_COUNT_RANGE_MAX      = INT32_MAX;
-constexpr int   NUM_THREADS_RANGE_MIN          = 1;
-constexpr int   NUM_THREADS_RANGE_MAX          = 16;
-constexpr QSize MAX_FRAME_SIZE_RANGE_MIN       = QSize(1,    1   );
-constexpr QSize IMAGE_MAX_FRAME_SIZE_RANGE_MAX = QSize(4096, 4096);
-constexpr QSize VIDEO_MAX_FRAME_SIZE_RANGE_MAX = QSize(256,  128 );
+constexpr int   kMaxFrameCountRangeLow      = 1;
+constexpr int   kMaxFrameCountRangeHigh     = INT32_MAX;
+constexpr int   kNumThreadsRangeLow         = 1;
+constexpr int   kNumThreadsRangeHigh        = 16;
+constexpr QSize kMaxFrameSizeRangeLow       = QSize(1,    1   );
+constexpr QSize kMaxImageFrameSizeRangeHigh = QSize(4096, 4096);
+constexpr QSize kMaxVideoFrameSizeRangeHigh = QSize(256,  128 );
 
 } // namespace
 
@@ -32,15 +32,14 @@ BlockImageGeneratorPageWidget::BlockImageGeneratorPageWidget(Mode mode, QWidget*
     // 配置硬编码值。
     commonOptionWidget_->setOutputFileExtension(mode_ == ImageMode ? QStringLiteral("png") : QStringLiteral("mp4"));
     commonOptionWidget_->setMaxFrameSizeRange(
-        MAX_FRAME_SIZE_RANGE_MIN,
-        mode_ == ImageMode ? IMAGE_MAX_FRAME_SIZE_RANGE_MAX : VIDEO_MAX_FRAME_SIZE_RANGE_MAX
-    );
-    commonOptionWidget_->setMaxFrameCountRange(MAX_FRAME_COUNT_RANGE_MIN, MAX_FRAME_COUNT_RANGE_MAX);
-    commonOptionWidget_->setNumThreadsRange(NUM_THREADS_RANGE_MIN, NUM_THREADS_RANGE_MAX);
+        kMaxFrameSizeRangeLow,
+        mode_ == ImageMode ? kMaxImageFrameSizeRangeHigh : kMaxVideoFrameSizeRangeHigh);
+    commonOptionWidget_->setMaxFrameCountRange(kMaxFrameCountRangeLow, kMaxFrameCountRangeHigh);
+    commonOptionWidget_->setNumThreadsRange(kNumThreadsRangeLow, kNumThreadsRangeHigh);
     commonOptionWidget_->setModeButtonVisible(FallbackBlockSelector::AirBlockMode, false);
 
     // 工厂实例。
-    factory_ = new BlockImageFactory(BlockDataMap(), static_cast<SurfaceDirection>(commonConfigRef().desiredSurface));
+    factory_ = new BlockImageFactory(BlockDataMap(), static_cast<BlockSurface>(commonConfigRef().targetSurface));
 
     setupGeneratorUi();
 }
@@ -99,7 +98,7 @@ void BlockImageGeneratorPageWidget::launchGenerateThread()
     BlockImageGeneratorOption option{};
     option.needUpdateBlocks = blocksChanged;
     option.blocks           = selectedBlocks;
-    option.desiredSurface   = commonOptionWidget_->surfaceDirection();
+    option.targetSurface    = commonOptionWidget_->targetSurface();
     option.fallbackBlock    = fallbackBlock_.second ? &fallbackBlock_ : nullptr;
     option.callback         = &GeneratorPageWidgetBase::progressCallback;
     option.userdata         = this;
@@ -126,11 +125,11 @@ void BlockImageGeneratorPageWidget::launchGenerateThread()
         }
         catch (const std::exception& e)
         {
-            result = {BaseFactory::FAIL, {}, e.what()};
+            result = {BaseFactory::Fail, {}, e.what()};
         }
         catch (...)
         {
-            result = {BaseFactory::FAIL, {}, "Unknown exception"};
+            result = {BaseFactory::Fail, {}, "Unknown exception"};
         }
 
         QMetaObject::invokeMethod(this, [this, result]() { onGenerationFinished(result); }, Qt::QueuedConnection);

@@ -150,7 +150,6 @@ void FallbackBlockSelector::setModeButtonVisible(Mode mode, bool visible)
         case NoneBlockMode:   noneBlockButton_->setVisible(visible);   break;
         case AirBlockMode:    airBlockButton_->setVisible(visible);    break;
         case CustomBlockMode: customBlockButton_->setVisible(visible); break;
-        default: break;
     }
 }
 
@@ -161,8 +160,8 @@ bool FallbackBlockSelector::modeButtonVisible(Mode mode) const
         case NoneBlockMode:   return noneBlockButton_->isVisible();
         case AirBlockMode:    return airBlockButton_->isVisible();
         case CustomBlockMode: return customBlockButton_->isVisible();
-        default:              return false;
     }
+    return false;
 }
 
 void FallbackBlockSelector::setCustomBlocks(BlockDataMap blocks)
@@ -192,10 +191,10 @@ BlockDataPair FallbackBlockSelector::fallbackBlock() const
     switch (mode_)
     {
         case NoneBlockMode:   return {std::string_view(), nullptr};
-        case AirBlockMode:    return AIR_BLOCK_DATA_PAIR;
+        case AirBlockMode:    return kAirBlockDataPair;
         case CustomBlockMode: return selectedCustomBlock_;
-        default:              return {std::string_view(), nullptr};
     }
+    return {std::string_view(), nullptr};
 }
 
 void FallbackBlockSelector::refreshText()
@@ -221,8 +220,6 @@ void FallbackBlockSelector::refreshButtonState()
             break;
         case CustomBlockMode:
             customBlockButton_->setChecked(true);
-            break;
-        default:
             break;
     }
     customBlockSelectorButton_->setVisible(mode_ == CustomBlockMode);

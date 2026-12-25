@@ -13,31 +13,31 @@ class LanguageManager : public QObject
 public:
     enum Language : int
     {
-        LANGUAGE_AUTO,
-        LANGUAGE_EN,
-        LANGUAGE_ZH
+        AutoLanguage,
+        EnLanguage,
+        ZhLanguage
     };
-    static constexpr Language LANGUAGE_FIRST    = LANGUAGE_AUTO;
-    static constexpr Language LANGUAGE_LAST     = LANGUAGE_ZH;
-    static constexpr Language FALLBACK_LANGUAGE = LANGUAGE_EN;
+    static constexpr Language FirstLanguage    = AutoLanguage;
+    static constexpr Language LastLanguage     = ZhLanguage;
+    static constexpr Language FallbackLanguage = EnLanguage;
 
     static LanguageManager& instance();
-    /** 获取系统语言；如果是不支持的语言返回 #FALLBACK_LANGUAGE。 */
+    /** 获取系统语言；如果是不支持的语言返回 #FallbackLanguage。 */
     static Language         systemLanguage();
-    /** 获取语言对应的字符串 ID（#LANGUAGE_AUTO 返回空字符串）。 */
+    /** 获取语言对应的字符串 ID（#AutoLanguage 返回空字符串）。 */
     static QString          languageId(Language language);
 
     /** 设置程序语言。 */
     static void     setLanguage(Language language);
     /** 获取程序语言。 */
     static Language language();
-    /** 获取实际加载中的语言（不包含 #LANGUAGE_AUTO）。 */
+    /** 获取实际加载中的语言（不包含 #AutoLanguage）。 */
     static Language loadedLanguage();
 
 signals:
     /** 程序语言发生变化时发出。 */
     void languageChanged(Language);
-    /** 仅当实际加载的语言发生变化时才发出（不包含 #LANGUAGE_AUTO）。 */
+    /** 仅当实际加载的语言发生变化时才发出（不包含 #AutoLanguage）。 */
     void loadedLanguageChanged(Language);
 
 protected:

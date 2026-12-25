@@ -8,11 +8,11 @@ namespace
 {
 
 // 常加载区域能包含的区块最大数量。
-constexpr int TICKING_AREA_MAX_CHUNK = 100;
+constexpr int kTickingAreaMaxChunk = 100;
 // fill 指令能处理的最多方块数量。
-constexpr int FILL_MAX_BLOCK         = 32768;
+constexpr int kFillMaxBlock        = 32768;
 // 观看距离与生成的结构尺寸的比率，用于计算应该把用户传送到多远的距离以能够观看到整个结构。
-constexpr double WATCH_DISTANCE_AND_STRUCTURE_SIZE_RATE = 0.75;
+constexpr double kWatchDistanceAndStructureSizeRate = 0.75;
 
 } // namespace
 
@@ -20,16 +20,16 @@ std::string Position::toString(CoordType type) const
 {
     switch (type)
     {
-        case ABSOLUTE: return formatString("{} {} {}",    x, y, z);
-        case RELATIVE: return formatString("~{} ~{} ~{}", x, y, z);
-        case LOCAL:    return formatString("^{} ^{} ^{}", x, y, z);
-        default:       return std::string();
+        case Absolute: return formatString("{} {} {}",    x, y, z);
+        case Relative: return formatString("~{} ~{} ~{}", x, y, z);
+        case Local:    return formatString("^{} ^{} ^{}", x, y, z);
     }
+    return std::string();
 }
 
 AssistFunctionGenerator::AssistFunctionGenerator(
-    int frameWidth, int frameHeight, SurfaceDirection surfaceDirection, std::string structureName)
-    : frameWidth_(frameWidth), frameHeight_(frameHeight), surfaceDirection_(surfaceDirection)
+    int frameWidth, int frameHeight, BlockSurface targetSurface, std::string structureName)
+    : frameWidth_(frameWidth), frameHeight_(frameHeight), targetSurface_(targetSurface)
     , structureName_(std::move(escapeQuotes(structureName)))
     , normalOriginName_(  formatString("\"{}_origin\"",                          structureName_   ))
     , normalOriginNameId_(formatString("@e[type=minecraft:armor_stand,name={}]", normalOriginName_))
@@ -40,13 +40,13 @@ AssistFunctionGenerator::AssistFunctionGenerator(
 {
     // 计算一个常加载区域的边长一。
     const int frameWidthChunks = frameWidth_ / 16 + 1;
-    const int areaWidthChunks  = frameWidthChunks > TICKING_AREA_MAX_CHUNK ? TICKING_AREA_MAX_CHUNK : frameWidthChunks;
+    const int areaWidthChunks  = frameWidthChunks > kTickingAreaMaxChunk ? kTickingAreaMaxChunk : frameWidthChunks;
     const int areaWidthBlocks  = areaWidthChunks * 16;
 
-    if (surfaceDirection_ == SURFACE_DIRECTION_UP || surfaceDirection_ == SURFACE_DIRECTION_BOTTOM)
+    if (targetSurface_ == BlockSurface::Up || targetSurface_ == BlockSurface::Bottom)
     {
         // 计算一个常加载区域的边长二。
-        const int areaHeightChunks = TICKING_AREA_MAX_CHUNK / areaWidthChunks;
+        const int areaHeightChunks = kTickingAreaMaxChunk / areaWidthChunks;
         const int areaHeightBlocks = areaHeightChunks * 16;
 
         const int cols = frameWidth_  / areaWidthBlocks  + 1;
@@ -74,9 +74,9 @@ AssistFunctionGenerator::AssistFunctionGenerator(
     {
         // 因为是“竖直”的墙面，所以所有常加载区域分布就是一条一区块宽的线性区域，故不存在 rows。
         const int  cols  = frameWidth_ / areaWidthBlocks + 1;
-        // SURFACE_DIRECTION_EAST | SURFACE_DIRECTION_WEST 产生的结构与地面的交线平行于 Z 轴，
+        // BlockSurface::East | BlockSurface::West 产生的结构与地面的交线平行于 Z 轴，
         // 因此可以根据结构的走向计算常加载区域线性区域的走向。
-        const bool lineZ = (surfaceDirection_ == SURFACE_DIRECTION_EAST || surfaceDirection_ == SURFACE_DIRECTION_WEST);
+        const bool lineZ = (targetSurface_ == BlockSurface::East || targetSurface_ == BlockSurface::West);
         for (int col = 0; col < cols; ++col)
         {
             const int from = col  * areaWidthBlocks;
@@ -136,39 +136,35 @@ AssistFunctionGenerator::MCFunction AssistFunctionGenerator::generateMoveToWatch
     const int halfWidth     = frameWidth_  * 0.5;
     const int halfHeight    = frameHeight_ * 0.5;
     const int watchDistance = std::max(
-        static_cast<int>(std::max(frameWidth_, frameHeight_) * WATCH_DISTANCE_AND_STRUCTURE_SIZE_RATE),
-        1
-    );
+        static_cast<int>(std::max(frameWidth_, frameHeight_) * kWatchDistanceAndStructureSizeRate), 1);
 
     Position anchorPoint = {0, 0, 0};
     Position watchPoint  = {0, 0, 0};
-    switch (surfaceDirection_)
+    switch (targetSurface_)
     {
-        case SURFACE_DIRECTION_UP:
+        case BlockSurface::Up:
             anchorPoint = {halfWidth,  0,             halfHeight};
             watchPoint  = {halfWidth,  watchDistance, halfHeight};
             break;
-        case SURFACE_DIRECTION_BOTTOM:
+        case BlockSurface::Bottom:
             anchorPoint = {halfWidth, 0,              halfHeight};
             watchPoint  = {halfWidth, -watchDistance, halfHeight};
             break;
-        case SURFACE_DIRECTION_NORTH:
+        case BlockSurface::North:
             anchorPoint = {halfWidth, halfHeight,  0            };
             watchPoint  = {halfWidth, halfHeight, -watchDistance};
             break;
-        case SURFACE_DIRECTION_SOUTH:
+        case BlockSurface::South:
             anchorPoint = {halfWidth, halfHeight,  0            };
             watchPoint  = {halfWidth, halfHeight,  watchDistance};
             break;
-        case SURFACE_DIRECTION_EAST:
+        case BlockSurface::East:
             anchorPoint = { 0,             halfHeight, halfWidth};
             watchPoint  = { watchDistance, halfHeight, halfWidth};
             break;
-        case SURFACE_DIRECTION_WEST:
+        case BlockSurface::West:
             anchorPoint = {0,              halfHeight, halfWidth};
             watchPoint  = {-watchDistance, halfHeight, halfWidth};
-            break;
-        default:
             break;
     }
 
@@ -181,22 +177,22 @@ AssistFunctionGenerator::MCFunction AssistFunctionGenerator::generateMoveToWatch
 AssistFunctionGenerator::MCFunction AssistFunctionGenerator::generateDestroyFunction() const
 {
     MCFunction function;
-    if (surfaceDirection_ == SURFACE_DIRECTION_UP || surfaceDirection_ == SURFACE_DIRECTION_BOTTOM)
+    if (targetSurface_ == BlockSurface::Up || targetSurface_ == BlockSurface::Bottom)
     {
         // 按照 fill 指令能处理的最多方块数量（32768）将整个区域分成若干个 256*128 的子区域分别进行 fill。
-        constexpr int FILL_AREA_WIDTH  = 256;
-        constexpr int FILL_AREA_HEIGHT = 128;
+        constexpr int kFillAreaWidth  = 256;
+        constexpr int kFillAreaHeight = 128;
 
-        const int rows = frameHeight_ / FILL_AREA_HEIGHT + (frameHeight_ % FILL_AREA_HEIGHT == 0 ? 0 : 1);
-        const int cols = frameWidth_  / FILL_AREA_WIDTH  + (frameWidth_  % FILL_AREA_WIDTH  == 0 ? 0 : 1);
+        const int rows = frameHeight_ / kFillAreaHeight + (frameHeight_ % kFillAreaHeight == 0 ? 0 : 1);
+        const int cols = frameWidth_  / kFillAreaWidth  + (frameWidth_  % kFillAreaWidth  == 0 ? 0 : 1);
         for (int row = 0; row < rows; ++row)
         {
-            const int zFrom = row * FILL_AREA_HEIGHT;
-            const int zTo   = std::min(zFrom + FILL_AREA_HEIGHT - 1, frameHeight_ - 1);
+            const int zFrom = row * kFillAreaHeight;
+            const int zTo   = std::min(zFrom + kFillAreaHeight - 1, frameHeight_ - 1);
             for (int col = 0; col < cols; ++col)
             {
-                const int xFrom = col * FILL_AREA_WIDTH;
-                const int xTo   = std::min(xFrom + FILL_AREA_WIDTH - 1, frameWidth_ - 1);
+                const int xFrom = col * kFillAreaWidth;
+                const int xTo   = std::min(xFrom + kFillAreaWidth - 1, frameWidth_ - 1);
 
                 const Position from(xFrom, 0, zFrom);
                 const Position to(xTo, 0, zTo);
@@ -206,10 +202,10 @@ AssistFunctionGenerator::MCFunction AssistFunctionGenerator::generateDestroyFunc
     }
     else
     {
-        const int fillAreaWidth = std::max(FILL_MAX_BLOCK / frameHeight_, 1);
+        const int fillAreaWidth = std::max(kFillMaxBlock / frameHeight_, 1);
 
         const int  cols  = frameWidth_ / fillAreaWidth + 1;
-        const bool lineZ = (surfaceDirection_ == SURFACE_DIRECTION_EAST || surfaceDirection_ == SURFACE_DIRECTION_WEST);
+        const bool lineZ = (targetSurface_ == BlockSurface::East || targetSurface_ == BlockSurface::West);
         for (int col = 0; col < cols; ++col)
         {
             const int vFrom = col * fillAreaWidth;
@@ -238,9 +234,9 @@ ImageAssistFunctionGenerator::MCFunction ImageAssistFunctionGenerator::generateB
 }
 
 VideoAssistFunctionGenerator::VideoAssistFunctionGenerator(
-    int frameWidth, int frameHeight, SurfaceDirection surfaceDirection,
+    int frameWidth, int frameHeight, BlockSurface targetSurface,
     std::string structureName, int frameCount)
-    : AssistFunctionGenerator(frameWidth, frameHeight, surfaceDirection, std::move(structureName))
+    : AssistFunctionGenerator(frameWidth, frameHeight, targetSurface, std::move(structureName))
     , frameCount_(frameCount)
     , frameIdxScoreObjName_(formatString("\"{}_frame_index\"",                                   structureName_))
     , playingTag_(          formatString("\"{}_playing\"",                                       structureName_))
@@ -325,13 +321,13 @@ VideoAssistFunctionGenerator::MCFunction VideoAssistFunctionGenerator::generateS
 VideoAssistFunctionGenerator::MCFunction
 VideoAssistFunctionGenerator::generateWorkPerTickFunction1(const std::string& function1ContentPrefix) const
 {
-    const int numFunctions = frameCount_ / MAX_COMMAND_COUNT_PER_MCFUNCTION + 1;
+    const int numFunctions = frameCount_ / kMaxCommandCountPerFunction + 1;
 
     MCFunction function;
     for (int n = 0; n < numFunctions; ++n)
     {
-        const int from = n * MAX_COMMAND_COUNT_PER_MCFUNCTION;
-        const int to   = from + MAX_COMMAND_COUNT_PER_MCFUNCTION - 1;
+        const int from = n * kMaxCommandCountPerFunction;
+        const int to   = from + kMaxCommandCountPerFunction - 1;
         function.emplace_back(formatString(
             "execute as {} if score @s {} matches {}..{} run function \"{}{}\"",
             playingTagId_, frameIdxScoreObjName_, from, to, function1ContentPrefix, n
@@ -355,15 +351,15 @@ std::vector<VideoAssistFunctionGenerator::MCFunction>
 VideoAssistFunctionGenerator::generateWorkPerTickFunction1Content() const
 {
     std::vector<MCFunction> functions;
-    const int numFunctions = frameCount_ / MAX_COMMAND_COUNT_PER_MCFUNCTION + 1;
+    const int numFunctions = frameCount_ / kMaxCommandCountPerFunction + 1;
     functions.reserve(numFunctions);
 
     for (int n = 0; n < numFunctions; ++n)
     {
         MCFunction function;
-        for (int i = 0; i < MAX_COMMAND_COUNT_PER_MCFUNCTION; ++i)
+        for (int i = 0; i < kMaxCommandCountPerFunction; ++i)
         {
-            const int index = n * MAX_COMMAND_COUNT_PER_MCFUNCTION + i;
+            const int index = n * kMaxCommandCountPerFunction + i;
             if (index >= frameCount_)
                 break;
 

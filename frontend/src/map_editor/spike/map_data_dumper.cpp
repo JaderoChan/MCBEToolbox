@@ -1,6 +1,6 @@
 #include "map_data_dumper.h"
 
-#include <assert.h>
+#include <cassert>
 
 #include <qdir.h>
 
@@ -144,7 +144,7 @@ bool MapDataDumper::dump()
         const bool isNbt       = isNbtLabel(it->key());
         const auto name        = getLabelName(it->key());
         const auto outFilePath = outDir.filePath(QString::fromStdString(name)) +
-            (isNbt ? QStringLiteral(".nbt") : QStringLiteral(""));
+            (isNbt ? QStringLiteral(".nbt") : QString());
         try
         {
             writeFileContent<false>(outFilePath, QByteArray::fromRawData(it->value().data(), it->value().size()));

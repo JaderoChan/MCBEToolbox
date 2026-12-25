@@ -15,16 +15,16 @@
 namespace
 {
 
-constexpr int   MAX_FRAME_COUNT_RANGE_MIN           = 1;
-constexpr int   MAX_FRAME_COUNT_RANGE_MAX           = INT32_MAX;
-constexpr int   NUM_THREADS_RANGE_MIN               = 1;
-constexpr int   NUM_THREADS_RANGE_MAX               = 16;
-constexpr QSize MAX_FRAME_SIZE_RANGE_MIN            = QSize(1,    1   );
-constexpr QSize MAX_FRAME_SIZE_RANGE_MAX_FLOOR      = QSize(1024, 1024);
-constexpr QSize MAX_FRAME_SIZE_RANGE_MAX_WALL       = QSize(720,  380 );
-constexpr int   VIDEO_MODE_PROGRESS_UPDATE_INTERVAL = 4;
+constexpr int   kMaxFrameCountRangeLow           = 1;
+constexpr int   kMaxFrameCountRangeHigh          = INT32_MAX;
+constexpr int   kNumThreadsRangeLow              = 1;
+constexpr int   kNumThreadsRangeHigh             = 16;
+constexpr QSize kMaxFrameSizeRangeLow            = QSize(1,    1   );
+constexpr QSize kMaxFloorFrameSizeRangeHigh      = QSize(1024, 1024);
+constexpr QSize kMaxWallFrameSizeRangeHigh       = QSize(720,  380 );
+constexpr int   kVideoModeProgressUpdateInterval = 4;
 
-constexpr Version MCPACK_MIN_VERSION = Version(1, 21, 50);
+constexpr Version kMcPackMinVersion = Version(1, 21, 50);
 
 } // namespace
 
@@ -33,32 +33,32 @@ PixelArtGeneratorPageWidget::PixelArtGeneratorPageWidget(Mode mode, QWidget* par
 {
     // 配置硬编码值。
     commonOptionWidget_->setOutputFileExtension(QStringLiteral("mcpack"));
-    commonOptionWidget_->setMaxFrameSizeRange(MAX_FRAME_SIZE_RANGE_MIN, MAX_FRAME_SIZE_RANGE_MAX_WALL);
-    commonOptionWidget_->setMaxFrameCountRange(MAX_FRAME_COUNT_RANGE_MIN, MAX_FRAME_COUNT_RANGE_MAX);
-    commonOptionWidget_->setNumThreadsRange(NUM_THREADS_RANGE_MIN, NUM_THREADS_RANGE_MAX);
+    commonOptionWidget_->setMaxFrameSizeRange(kMaxFrameSizeRangeLow, kMaxWallFrameSizeRangeHigh);
+    commonOptionWidget_->setMaxFrameCountRange(kMaxFrameCountRangeLow, kMaxFrameCountRangeHigh);
+    commonOptionWidget_->setNumThreadsRange(kNumThreadsRangeLow, kNumThreadsRangeHigh);
 
     // 工厂实例。
-    const auto desiredSurface = static_cast<SurfaceDirection>(commonConfigRef().desiredSurface);
-    structureFactory_ = new MCStructureFactory(BlockDataMap(), desiredSurface);
-    functionFactory_  = new MCFunctionFactory(BlockDataMap(),  desiredSurface);
+    const auto targetSurface = static_cast<BlockSurface>(commonConfigRef().targetSurface);
+    structureFactory_ = new MCStructureFactory(BlockDataMap(), targetSurface);
+    functionFactory_  = new MCFunctionFactory(BlockDataMap(),  targetSurface);
 
     setupGeneratorUi();
 
     // 配置范围限制：UP/BOTTOM 和 SIDE 所允许的范围不同。
     connect(
-        commonOptionWidget_, &GeneratorCommonOptionWidget::surfaceDirectionChanged,
-        this, [this](SurfaceDirection surfaceDirection)
+        commonOptionWidget_, &GeneratorCommonOptionWidget::targetSurfaceChanged,
+        this, [this](BlockSurface targetSurface)
         {
-            if (surfaceDirection == SURFACE_DIRECTION_UP || surfaceDirection == SURFACE_DIRECTION_BOTTOM)
+            if (targetSurface == BlockSurface::Up || targetSurface == BlockSurface::Bottom)
             {
-                commonOptionWidget_->setMaxFrameSizeRange(MAX_FRAME_SIZE_RANGE_MIN, MAX_FRAME_SIZE_RANGE_MAX_FLOOR);
+                commonOptionWidget_->setMaxFrameSizeRange(kMaxFrameSizeRangeLow, kMaxFloorFrameSizeRangeHigh);
             }
             else
             {
                 auto maxFrameSize = commonOptionWidget_->maxFrameSize();
-                maxFrameSize = clampSize(maxFrameSize, MAX_FRAME_SIZE_RANGE_MIN, MAX_FRAME_SIZE_RANGE_MAX_WALL);
+                maxFrameSize = clampSize(maxFrameSize, kMaxFrameSizeRangeLow, kMaxWallFrameSizeRangeHigh);
                 commonOptionWidget_->setMaxFrameSize(maxFrameSize);
-                commonOptionWidget_->setMaxFrameSizeRange(MAX_FRAME_SIZE_RANGE_MIN, MAX_FRAME_SIZE_RANGE_MAX_WALL);
+                commonOptionWidget_->setMaxFrameSizeRange(kMaxFrameSizeRangeLow, kMaxWallFrameSizeRangeHigh);
             }
         }
     );
@@ -207,7 +207,7 @@ QWidget* PixelArtGeneratorPageWidget::createExtraOptionWidget()
 
 int PixelArtGeneratorPageWidget::videoProgressUpdateInterval() const
 {
-    return VIDEO_MODE_PROGRESS_UPDATE_INTERVAL;
+    return kVideoModeProgressUpdateInterval;
 }
 
 void PixelArtGeneratorPageWidget::launchGenerateThread()
@@ -216,7 +216,7 @@ void PixelArtGeneratorPageWidget::launchGenerateThread()
         commonOptionWidget_->inputFilePath(),
         commonOptionWidget_->mode(),
         commonOptionWidget_->fallbackBlock(),
-        commonOptionWidget_->surfaceDirection(),
+        commonOptionWidget_->targetSurface(),
         streamFrameSize_,
         streamFrameCount_
     );
@@ -230,20 +230,20 @@ void PixelArtGeneratorPageWidget::launchGenerateThread()
     }
 
     MCPackGeneratorOption option{};
-    option.desiredSurface            = commonOptionWidget_->surfaceDirection();
-    option.fallbackBlock             = fallbackBlock_.second ? &fallbackBlock_ : nullptr;
-    option.callback                  = &GeneratorPageWidgetBase::progressCallback;
-    option.userdata                  = this;
-    option.outFilePath               = toFsPath(commonOptionWidget_->outputFilePath(mcpackOptionWidget_->packName()));
-    option.numThreads                = commonOptionWidget_->numThreads();
-    option.assistFunctionEnabled     = mcpackOptionWidget_->assistFunctionEnabled();
-    option.detachFileEnabled         = (mode_ == VideoMode);
-    option.packOption.formatVersion  = 2;
-    option.packOption.name           = mcpackOptionWidget_->packName().toStdString();
-    option.packOption.desciption     = mcpackOptionWidget_->packDescription().toStdString();
-    option.packOption.nameSpace      = mcpackOptionWidget_->packNamespace().toStdString();
-    option.packOption.version        = mcpackOptionWidget_->packVersion();
-    option.packOption.minVersion     = MCPACK_MIN_VERSION;
+    option.targetSurface            = commonOptionWidget_->targetSurface();
+    option.fallbackBlock            = fallbackBlock_.second ? &fallbackBlock_ : nullptr;
+    option.callback                 = &GeneratorPageWidgetBase::progressCallback;
+    option.userdata                 = this;
+    option.outFilePath              = toFsPath(commonOptionWidget_->outputFilePath(mcpackOptionWidget_->packName()));
+    option.numThreads               = commonOptionWidget_->numThreads();
+    option.assistFunctionEnabled    = mcpackOptionWidget_->assistFunctionEnabled();
+    option.detachFileEnabled        = (mode_ == VideoMode);
+    option.packOption.formatVersion = 2;
+    option.packOption.name          = mcpackOptionWidget_->packName().toStdString();
+    option.packOption.desciption    = mcpackOptionWidget_->packDescription().toStdString();
+    option.packOption.nameSpace     = mcpackOptionWidget_->packNamespace().toStdString();
+    option.packOption.version       = mcpackOptionWidget_->packVersion();
+    option.packOption.minVersion    = kMcPackMinVersion;
 
     ImageOStream*       stream           = stream_;
     MCStructureFactory* structureFactory = structureFactory_;
@@ -262,11 +262,11 @@ void PixelArtGeneratorPageWidget::launchGenerateThread()
         }
         catch (const std::exception& e)
         {
-            result = {BaseFactory::FAIL, {}, e.what()};
+            result = {BaseFactory::Fail, {}, e.what()};
         }
         catch (...)
         {
-            result = {BaseFactory::FAIL, {}, "Unknown exception"};
+            result = {BaseFactory::Fail, {}, "Unknown exception"};
         }
 
         QMetaObject::invokeMethod(this, [this, result]() { onGenerationFinished(result); }, Qt::QueuedConnection);

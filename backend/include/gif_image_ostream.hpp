@@ -29,9 +29,9 @@ protected:
 
 private:
     bool      isEnd_           = false;
-    long long maxn_            = INVALID_VALUE;
-    long long frameIdx_        = INVALID_VALUE;
-    long long totalFrameCount_ = INVALID_VALUE;
+    long long maxn_            = kInvalidValue;
+    long long frameIdx_        = kInvalidValue;
+    long long totalFrameCount_ = kInvalidValue;
 
     int width_  = 0;
     int height_ = 0;

@@ -14,14 +14,14 @@
 namespace
 {
 
-constexpr int ITEM_MARGIN          = 4;
-constexpr int ITEM_SPACING         = 6;
-constexpr int ITEM_INNER_GAP       = 6;
-constexpr int ITEM_MIN_SIZE        = 64;
-constexpr int ITEM_MAX_SIZE        = 96;
-constexpr int ITEM_TEXT_HEIGHT     = 14;
-constexpr int ITEM_PRIMARY_ALPHA   = 192;
-constexpr int ITEM_SECONDARY_ALPHA = 96;
+constexpr int kItemMargin         = 4;
+constexpr int kItemSpacing        = 6;
+constexpr int kItemInnerGap       = 6;
+constexpr int kMinItemSize        = 64;
+constexpr int kMaxItemSize        = 96;
+constexpr int kItemTextHeight     = 14;
+constexpr int kItemPrimaryAlpha   = 192;
+constexpr int kItemSecondaryAlpha = 96;
 
 } // namespace
 
@@ -33,8 +33,8 @@ public:
     explicit BlockListItemWidget(QWidget* parent = nullptr)
         : AdaptiveWidget(parent)
     {
-        setContentsMargins(ITEM_MARGIN, ITEM_MARGIN, ITEM_MARGIN, ITEM_MARGIN);
-        setMinimumSize(ITEM_MIN_SIZE, ITEM_MIN_SIZE);
+        setContentsMargins(kItemMargin, kItemMargin, kItemMargin, kItemMargin);
+        setMinimumSize(kMinItemSize, kMinItemSize);
         setSizePolicy(QSizePolicy::Preferred, QSizePolicy::Preferred);
 
         refreshText();
@@ -46,16 +46,16 @@ public:
         refreshs();
     }
 
-    void setSurfaceDirection(SurfaceDirection surfaceDirection)
+    void setTargetSurface(BlockSurface targetSurface)
     {
-        surfaceDirection_ = surfaceDirection;
+        targetSurface_ = targetSurface;
         refreshs();
     }
 
-    void reset(BlockDataPair block, SurfaceDirection surfaceDirection)
+    void reset(BlockDataPair block, BlockSurface targetSurface)
     {
-        block_            = std::move(block);
-        surfaceDirection_ = surfaceDirection;
+        block_         = std::move(block);
+        targetSurface_ = targetSurface;
         refreshs();
     }
 
@@ -64,9 +64,9 @@ public:
         return block_;
     }
 
-    SurfaceDirection surfaceDirection() const
+    BlockSurface targetSurface() const
     {
-        return surfaceDirection_;
+        return targetSurface_;
     }
 
     void setSelected(bool selected)
@@ -85,7 +85,7 @@ public:
 
     QSize sizeHint() const override
     {
-        return QSize(ITEM_MIN_SIZE, ITEM_MIN_SIZE);
+        return QSize(kMinItemSize, kMinItemSize);
     }
 
 signals:
@@ -133,8 +133,8 @@ protected:
         {
             QColor borderColor = highlight;
             QColor fillColor   = highlight;
-            borderColor.setAlpha(selected_ ? 255 : ITEM_PRIMARY_ALPHA);
-            fillColor.setAlpha(selected_ ? ITEM_PRIMARY_ALPHA : ITEM_SECONDARY_ALPHA);
+            borderColor.setAlpha(selected_ ? 255 : kItemPrimaryAlpha);
+            fillColor.setAlpha(selected_ ? kItemPrimaryAlpha : kItemSecondaryAlpha);
             painter.setPen(borderColor);
             painter.setBrush(fillColor);
             painter.drawRoundedRect(cardRect, 6, 6);
@@ -142,7 +142,7 @@ protected:
         else
         {
             QColor fillColor = palette().color(QPalette::Base);
-            fillColor.setAlpha(ITEM_PRIMARY_ALPHA);
+            fillColor.setAlpha(kItemPrimaryAlpha);
             painter.setPen(Qt::NoPen);
             painter.setBrush(fillColor);
             painter.drawRoundedRect(cardRect, 6, 6);
@@ -153,7 +153,7 @@ protected:
         const int textureX       = margins.left() + (effectiveRect.width() - textureSize) / 2;
         const int textureY       = margins.top() + qMax(
             0,
-            (effectiveRect.height() - textureSize - ITEM_TEXT_HEIGHT - colorBarHeight - ITEM_INNER_GAP * 2) / 2
+            (effectiveRect.height() - textureSize - kItemTextHeight - colorBarHeight - kItemInnerGap * 2) / 2
         );
 
         const QRect textureRect(textureX, textureY, textureSize, textureSize);
@@ -171,20 +171,20 @@ protected:
         }
 
         const QRect colorBarRect(
-            textureRect.left(), textureRect.bottom() + ITEM_INNER_GAP,
+            textureRect.left(), textureRect.bottom() + kItemInnerGap,
             textureRect.width(), colorBarHeight
         );
         if (block_.second)
         {
-            const auto color = block_.second->surfaceData.get(surfaceDirection_).second;
+            const auto color = block_.second->surfaceData.get(targetSurface_).second;
             painter.setPen(Qt::NoPen);
             painter.setBrush(QColor(color.r, color.g, color.b));
             painter.drawRect(colorBarRect);
         }
 
         const QRect textRect(
-            effectiveRect.left(), colorBarRect.bottom() + ITEM_INNER_GAP,
-            effectiveRect.width(), ITEM_TEXT_HEIGHT
+            effectiveRect.left(), colorBarRect.bottom() + kItemInnerGap,
+            effectiveRect.width(), kItemTextHeight
         );
         if (!name_.isEmpty())
         {
@@ -212,7 +212,7 @@ protected:
 
         QString attributesText;
         if (block_.second) attributesText = makeBlockAttributesText(block_.second->attributes);
-        else               attributesText = makeBlockAttributesText(BLOCK_ATTRI_NONE);
+        else               attributesText = makeBlockAttributesText(kBlockAttrisNone);
         attributesText = QFontMetrics(font()).elidedText(attributesText, Qt::ElideRight, 480);
 
         const auto tooltipText = QStringLiteral("%1: %2\n%3: %4\n%5: %6\n%7: %8")
@@ -235,7 +235,7 @@ protected:
         {
             const auto texturePath = QStringLiteral("%1/%2")
                 .arg(APP_BLOCK_TEXTURES_DIRPATH)
-                .arg(QString::fromStdString(block_.second->surfaceData.get(surfaceDirection_).first));
+                .arg(QString::fromStdString(block_.second->surfaceData.get(targetSurface_).first));
             textureRaw_        = QPixmap(texturePath);
             textureScaledSize_ = -1;
         }
@@ -243,12 +243,12 @@ protected:
     }
 
 private:
-    BlockDataPair    block_;
-    SurfaceDirection surfaceDirection_;
-    QString          name_;
-    QPixmap          textureRaw_;
-    QPixmap          textureScaled_;
-    int              textureScaledSize_ = -1;
+    BlockDataPair block_;
+    BlockSurface  targetSurface_;
+    QString       name_;
+    QPixmap       textureRaw_;
+    QPixmap       textureScaled_;
+    int           textureScaledSize_ = -1;
 
     bool selected_ = false;
     bool hovered_  = false;
@@ -259,7 +259,7 @@ BlockListWidget::BlockListWidget(QWidget* parent)
     : AdaptiveWidget(parent)
 {
     gridContainer_ = new QWidget();
-    gridLayout_    = new FlowGridLayout(ITEM_SPACING, ITEM_SPACING, ITEM_MIN_SIZE, ITEM_MAX_SIZE, gridContainer_);
+    gridLayout_    = new FlowGridLayout(kItemSpacing, kItemSpacing, kMinItemSize, kMaxItemSize, gridContainer_);
 
     scrollArea_ = new QScrollArea();
     scrollArea_->setWidget(gridContainer_);
@@ -406,29 +406,29 @@ void BlockListWidget::setBlocks(BlockDataMap blocks)
     rebuildBlocks();
 }
 
-void BlockListWidget::setSurfaceDirection(SurfaceDirection surfaceDirection)
+void BlockListWidget::setTargetSurface(BlockSurface targetSurface)
 {
-    if (surfaceDirection_ == surfaceDirection)
+    if (targetSurface_ == targetSurface)
         return;
 
     const bool needUpdate =
-        surfaceDirection_ == SURFACE_DIRECTION_UP     ||
-        surfaceDirection_ == SURFACE_DIRECTION_BOTTOM ||
-        surfaceDirection  == SURFACE_DIRECTION_UP     ||
-        surfaceDirection  == SURFACE_DIRECTION_BOTTOM;
-    surfaceDirection_ = surfaceDirection;
+        targetSurface_ == BlockSurface::Up     ||
+        targetSurface_ == BlockSurface::Bottom ||
+        targetSurface  == BlockSurface::Up     ||
+        targetSurface  == BlockSurface::Bottom;
+    targetSurface_ = targetSurface;
 
     if (needUpdate)
     {
         for (auto& item : items_)
-            item->setSurfaceDirection(surfaceDirection_);
+            item->setTargetSurface(targetSurface_);
     }
 }
 
-void BlockListWidget::reset(BlockDataMap blocks, SurfaceDirection surfaceDirection)
+void BlockListWidget::reset(BlockDataMap blocks, BlockSurface targetSurface)
 {
-    blocks_           = std::move(blocks);
-    surfaceDirection_ = surfaceDirection;
+    blocks_        = std::move(blocks);
+    targetSurface_ = targetSurface;
     rebuildBlocks();
 }
 
@@ -437,9 +437,9 @@ const BlockDataMap& BlockListWidget::blocks() const
     return blocks_;
 }
 
-const SurfaceDirection BlockListWidget::surfaceDirection() const
+const BlockSurface BlockListWidget::targetSurface() const
 {
-    return surfaceDirection_;
+    return targetSurface_;
 }
 
 const BlockDataMap& BlockListWidget::selecteds() const
@@ -483,7 +483,7 @@ void BlockListWidget::rebuildItems()
         const auto qid = QString::fromStdString(std::string(id));
 
         auto* item = new BlockListItemWidget(gridContainer_);
-        item->reset({id, block}, surfaceDirection_);
+        item->reset({id, block}, targetSurface_);
         item->setSelected(selecteds_.count(id) > 0);
 
         connect(item, &BlockListItemWidget::clicked, this, [this, qid, item, index]()

@@ -36,8 +36,8 @@ public:
     bool filterPanelExpanded() const;
 
     void setBlocks(BlockDataMap blocks);
-    void setSurfaceDirection(SurfaceDirection surfaceDirection);
-    void reset(BlockDataMap blocks, SurfaceDirection surfaceDirection);
+    void setTargetSurface(BlockSurface targetSurface);
+    void reset(BlockDataMap blocks, BlockSurface targetSurface);
     const BlockDataMap& blocks()    const;
     const BlockDataMap& selecteds() const;
 

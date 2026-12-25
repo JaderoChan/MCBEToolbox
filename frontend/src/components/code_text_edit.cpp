@@ -113,7 +113,7 @@ void CodeTextEdit::resetColor(ColorRole role)
 
 QColor CodeTextEdit::defaultColor(ColorRole role) const
 {
-    const bool dark = ColorSchemeManager::loadedColorScheme() == ColorSchemeManager::COLOR_SCHEME_DARK;
+    const bool dark = ColorSchemeManager::loadedColorScheme() == ColorSchemeManager::DarkScheme;
     switch (role)
     {
         case LineNumberBackground:     return dark ? QColor(45, 45, 45)    : QColor(240, 240, 240);

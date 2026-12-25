@@ -16,12 +16,12 @@
 class MCStructureFactory : public BaseFactory
 {
 public:
-    static constexpr Version DEFAULT_BLOCK_FORMAT_VERSION = Version(1, 21, 0, 7);
+    static constexpr Version kDefaultBlockFormatVersion = Version(1, 21, 0, 7);
 
     MCStructureFactory(
         const BlockDataMap& blocks,
-        SurfaceDirection    desiredSurface,
-        const Version&      blockFormatVersion = DEFAULT_BLOCK_FORMAT_VERSION);
+        BlockSurface        targetSurface,
+        const Version&      blockFormatVersion = kDefaultBlockFormatVersion);
 
     void setBlockFormatVersion(const Version& blockFormatVersion) { blockFormatVersion_ = blockFormatVersion; }
     Version getBlockFormatVersion() const                         { return blockFormatVersion_;               }

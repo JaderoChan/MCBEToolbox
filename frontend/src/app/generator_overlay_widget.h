@@ -39,7 +39,7 @@ public:
      * @param frameSize        输入流限制后的帧尺寸
      * @param frameCount       输入流限制后的总帧数量，传入 -1 则不在 Markdown 中显示 frameCount 相关文
      * @param blocks           用于方块用量界面展示方块图标/颜色预览的方块集合
-     * @param surfaceDirection 用于方块用量界面展示方块颜色预览的朝向
+     * @param targetSurface    用于方块用量界面展示方块颜色预览的朝向
      * @param blockUsage       方块用量
      */
     void setEndViewInfo(
@@ -50,7 +50,7 @@ public:
         BlockDataPair              fallbackBlock,
         QSize                      frameSize,
         int                        frameCount,
-        SurfaceDirection           surfaceDirection,
+        BlockSurface               targetSurface,
         BlockDataMap               blocks,
         BaseFactory::BlockUsageMap blockUsage);
 
@@ -83,7 +83,7 @@ private:
         BlockDataPair              fallbackBlock;
         QSize                      frameSize;
         int                        frameCount       = 0;
-        SurfaceDirection           surfaceDirection;
+        BlockSurface               targetSurface;
         BlockDataMap               blocks;
         BaseFactory::BlockUsageMap blockUsage;
     } endViewInfo_{};

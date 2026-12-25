@@ -30,15 +30,15 @@ SettingsWidget::SettingsWidget(QWidget* parent)
 
     auto* colorSchemeButtonGroup = new QButtonGroup(this);
     colorSchemeButtonGroup->setExclusive(true);
-    colorSchemeButtonGroup->addButton(colorSchemeAutoBtn_,  ColorSchemeManager::COLOR_SCHEME_AUTO);
-    colorSchemeButtonGroup->addButton(colorSchemeLightBtn_, ColorSchemeManager::COLOR_SCHEME_LIGHT);
-    colorSchemeButtonGroup->addButton(colorSchemeDarkBtn_,  ColorSchemeManager::COLOR_SCHEME_DARK);
+    colorSchemeButtonGroup->addButton(colorSchemeAutoBtn_,  ColorSchemeManager::AutoScheme);
+    colorSchemeButtonGroup->addButton(colorSchemeLightBtn_, ColorSchemeManager::LightScheme);
+    colorSchemeButtonGroup->addButton(colorSchemeDarkBtn_,  ColorSchemeManager::DarkScheme);
 
     switch (ColorSchemeManager::colorScheme())
     {
-        case ColorSchemeManager::COLOR_SCHEME_LIGHT: colorSchemeLightBtn_->setChecked(true); break;
-        case ColorSchemeManager::COLOR_SCHEME_DARK:  colorSchemeDarkBtn_->setChecked(true);  break;
-        default:                                     colorSchemeAutoBtn_->setChecked(true);  break;
+        case ColorSchemeManager::LightScheme: colorSchemeLightBtn_->setChecked(true); break;
+        case ColorSchemeManager::DarkScheme:  colorSchemeDarkBtn_->setChecked(true);  break;
+        case ColorSchemeManager::AutoScheme:  colorSchemeAutoBtn_->setChecked(true);  break;
     }
 
     aboutCard_  = new AboutCardWidget(this);
@@ -113,11 +113,11 @@ void SettingsWidget::rebuildLanguageCombo()
 
     languageCombo_->clear();
 
-    languageCombo_->addItem(EASYTR("Auto"), static_cast<int>(LanguageManager::LANGUAGE_AUTO));
-    for (int lang = LanguageManager::LANGUAGE_FIRST; lang <= LanguageManager::LANGUAGE_LAST; ++lang)
+    languageCombo_->addItem(EASYTR("Auto"), static_cast<int>(LanguageManager::AutoLanguage));
+    for (int lang = LanguageManager::FirstLanguage; lang <= LanguageManager::LastLanguage; ++lang)
     {
         const auto language = static_cast<LanguageManager::Language>(lang);
-        if (language == LanguageManager::LANGUAGE_AUTO)
+        if (language == LanguageManager::AutoLanguage)
             continue;
 
         const auto id = LanguageManager::languageId(language);

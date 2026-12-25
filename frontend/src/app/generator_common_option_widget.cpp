@@ -32,9 +32,9 @@ GeneratorCommonOptionWidget::GeneratorCommonOptionWidget(QWidget* parent)
     outputFileLabel_           = new QLabel(this);
     outputFileSelector_        = new OutputFileSelector(this);
 
-    surfaceDirectionLabel_     = new QLabel(this);
-    surfaceDirectionSelector_  = new QComboBox(this);
-    QT_BAN_WHEEL_FOCUS(surfaceDirectionSelector_);
+    targetSurfaceLabel_        = new QLabel(this);
+    targetSurfaceSelector_     = new QComboBox(this);
+    QT_BAN_WHEEL_FOCUS(targetSurfaceSelector_);
 
     fallbackBlockLabel_        = new QLabel(this);
     fallbackBlockSelector_     = new FallbackBlockSelector(this);
@@ -65,14 +65,14 @@ GeneratorCommonOptionWidget::GeneratorCommonOptionWidget(QWidget* parent)
     numThreadsInputer_         = new QSpinBox(this);
     QT_BAN_WHEEL_FOCUS(numThreadsInputer_);
 
-    // 构造 Surface Direction ComboBox。
-    surfaceDirectionSelector_->addItems({"", "", "", "", "", ""});
-    surfaceDirectionSelector_->setItemData(0, static_cast<int>(SURFACE_DIRECTION_UP));
-    surfaceDirectionSelector_->setItemData(1, static_cast<int>(SURFACE_DIRECTION_BOTTOM));
-    surfaceDirectionSelector_->setItemData(2, static_cast<int>(SURFACE_DIRECTION_NORTH));
-    surfaceDirectionSelector_->setItemData(3, static_cast<int>(SURFACE_DIRECTION_SOUTH));
-    surfaceDirectionSelector_->setItemData(4, static_cast<int>(SURFACE_DIRECTION_EAST));
-    surfaceDirectionSelector_->setItemData(5, static_cast<int>(SURFACE_DIRECTION_WEST));
+    // 构造 Target Surface ComboBox。
+    targetSurfaceSelector_->addItems({"", "", "", "", "", ""});
+    targetSurfaceSelector_->setItemData(0, static_cast<int>(BlockSurface::Up));
+    targetSurfaceSelector_->setItemData(1, static_cast<int>(BlockSurface::Bottom));
+    targetSurfaceSelector_->setItemData(2, static_cast<int>(BlockSurface::North));
+    targetSurfaceSelector_->setItemData(3, static_cast<int>(BlockSurface::South));
+    targetSurfaceSelector_->setItemData(4, static_cast<int>(BlockSurface::East));
+    targetSurfaceSelector_->setItemData(5, static_cast<int>(BlockSurface::West));
 
     // 主布局
     auto* mainLayout = new QGridLayout(this);
@@ -84,8 +84,8 @@ GeneratorCommonOptionWidget::GeneratorCommonOptionWidget(QWidget* parent)
     mainLayout->addWidget(inputFileWidget,           0, 1);
     mainLayout->addWidget(outputFileLabel_,          1, 0);
     mainLayout->addWidget(outputFileSelector_,       1, 1);
-    mainLayout->addWidget(surfaceDirectionLabel_,    2, 0);
-    mainLayout->addWidget(surfaceDirectionSelector_, 2, 1);
+    mainLayout->addWidget(targetSurfaceLabel_,       2, 0);
+    mainLayout->addWidget(targetSurfaceSelector_,    2, 1);
     mainLayout->addWidget(fallbackBlockLabel_,       3, 0);
     mainLayout->addWidget(fallbackBlockSelector_,    3, 1);
     mainLayout->addWidget(maxFrameSizeLabel_,        4, 0);
@@ -112,8 +112,8 @@ GeneratorCommonOptionWidget::GeneratorCommonOptionWidget(QWidget* parent)
     );
 
     connect(
-        surfaceDirectionSelector_, &QComboBox::currentIndexChanged,
-        this, [this]() { emit surfaceDirectionChanged(surfaceDirection()); }
+        targetSurfaceSelector_, &QComboBox::currentIndexChanged,
+        this, [this]() { emit targetSurfaceChanged(targetSurface()); }
     );
     connect(
         maxFrameSizeWidthInputer_, &QSpinBox::valueChanged,
@@ -205,13 +205,13 @@ void GeneratorCommonOptionWidget::setModeButtonVisible(FallbackBlockSelector::Mo
     fallbackBlockSelector_->setModeButtonVisible(mode, visible);
 }
 
-void GeneratorCommonOptionWidget::setSurfaceDirection(SurfaceDirection surfaceDirection)
+void GeneratorCommonOptionWidget::setTargetSurface(BlockSurface targetSurface)
 {
-    for (int i = 0; i < surfaceDirectionSelector_->count(); ++i)
+    for (int i = 0; i < targetSurfaceSelector_->count(); ++i)
     {
-        if (static_cast<SurfaceDirection>(surfaceDirectionSelector_->itemData(i).toInt()) == surfaceDirection)
+        if (static_cast<BlockSurface>(targetSurfaceSelector_->itemData(i).toInt()) == targetSurface)
         {
-            surfaceDirectionSelector_->setCurrentIndex(i);
+            targetSurfaceSelector_->setCurrentIndex(i);
             break;
         }
     }
@@ -274,9 +274,9 @@ QString GeneratorCommonOptionWidget::outputFilePath(QString fileName, bool attac
     return outputFileSelector_->outputFilePath(fileName, attachTimestamp);
 }
 
-SurfaceDirection GeneratorCommonOptionWidget::surfaceDirection() const
+BlockSurface GeneratorCommonOptionWidget::targetSurface() const
 {
-    return static_cast<SurfaceDirection>(surfaceDirectionSelector_->currentData().toInt());
+    return static_cast<BlockSurface>(targetSurfaceSelector_->currentData().toInt());
 }
 
 BlockDataPair GeneratorCommonOptionWidget::fallbackBlock() const
@@ -307,11 +307,11 @@ void GeneratorCommonOptionWidget::refreshText()
     inputFileInputer_->setPlaceholderText(EASYTR("Please input the file path"));
     inputFileSelector_->setText(QStringLiteral("..."));
     outputFileLabel_->setText(EASYTR("Output File"));
-    surfaceDirectionLabel_->setText(EASYTR("Desired Surface"));
-    for (int i = 0; i < surfaceDirectionSelector_->count(); ++i)
+    targetSurfaceLabel_->setText(EASYTR("Target Surface"));
+    for (int i = 0; i < targetSurfaceSelector_->count(); ++i)
     {
-        auto surfaceDirection = static_cast<SurfaceDirection>(surfaceDirectionSelector_->itemData(i).toInt());
-        surfaceDirectionSelector_->setItemText(i, getSurfaceDirectionText(surfaceDirection));
+        auto targetSurface = static_cast<BlockSurface>(targetSurfaceSelector_->itemData(i).toInt());
+        targetSurfaceSelector_->setItemText(i, getBlockSurfaceText(targetSurface));
     }
     fallbackBlockLabel_->setText(EASYTR("Fallback Block"));
     fallbackBlockLabel_->setToolTip(EASYTR("FallbackBlock.Tooltip"));

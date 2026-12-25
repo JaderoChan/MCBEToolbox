@@ -99,8 +99,8 @@ QString ExtendedBlockUsageWidget::sortModeText(BlockUsageWidget::SortMode mode)
         case BlockUsageWidget::IdDescendingSortMode:    return EASYTR("Block ID (Descending)");
         case BlockUsageWidget::UsageAscendingSortMode:  return EASYTR("Block Usage (Ascending)");
         case BlockUsageWidget::UsageDescendingSortMode: return EASYTR("Block Usage (Descending)");
-        default:                                        return QString();
     }
+    return QString();
 }
 
 void ExtendedBlockUsageWidget::onComboBoxIndexChanged(int index)

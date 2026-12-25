@@ -40,7 +40,7 @@ GifImageOStream::~GifImageOStream()
 long long GifImageOStream::frameCount() const
 {
     if (!isOpened())
-        return INVALID_VALUE;
+        return kInvalidValue;
 
     if (maxn_ < 0) return totalFrameCount_;
     return totalFrameCount_ < maxn_ ? totalFrameCount_ : maxn_;
@@ -54,13 +54,13 @@ long long GifImageOStream::frameIndex() const
 int GifImageOStream::delay() const
 {
     if (!isOpened() || frameIdx_ < 0)
-        return static_cast<int>(INVALID_VALUE);
+        return static_cast<int>(kInvalidValue);
     return delays_[frameIdx_];
 }
 
 int GifImageOStream::loopCount() const
 {
-    return static_cast<int>(INVALID_VALUE);
+    return static_cast<int>(kInvalidValue);
 }
 
 cv::Mat GifImageOStream::readNextFrame()

@@ -19,8 +19,8 @@
 namespace
 {
 
-constexpr int PROGRESS_GRID_ROWS = 8;
-constexpr int PROGRESS_GRID_COLS = 8;
+constexpr int kProgressGridRows = 8;
+constexpr int kProgressGridCols = 8;
 
 } // namespace
 
@@ -30,7 +30,7 @@ GeneratorOverlayWidget::GeneratorOverlayWidget(QWidget* parent)
     // 构建 Progress View。
     progressBar_ = new ImageGridProgressBar(this);
     progressBar_->setImage(QPixmap(":/icons/app/minecraft_icon.png"));
-    progressBar_->setGridSize(PROGRESS_GRID_ROWS, PROGRESS_GRID_COLS);
+    progressBar_->setGridSize(kProgressGridRows, kProgressGridCols);
     progressBar_->setFixedSize(256, 256);
 
     generatingLabel_ = new QLabel(this);
@@ -183,20 +183,20 @@ void GeneratorOverlayWidget::setEndViewInfo(
     BlockDataPair              fallbackBlock,
     QSize                      frameSize,
     int                        frameCount,
-    SurfaceDirection           surfaceDirection,
+    BlockSurface              targetSurface,
     BlockDataMap               blocks,
     BaseFactory::BlockUsageMap blockUsage)
 {
-    endViewInfo_.success          = success;
-    endViewInfo_.errorMessage     = std::move(errorMessage);
-    endViewInfo_.inputFilePath    = std::move(inputFilePath);
-    endViewInfo_.outputFilePath   = std::move(outputFilePath);
-    endViewInfo_.fallbackBlock    = std::move(fallbackBlock);
-    endViewInfo_.frameSize        = std::move(frameSize);
-    endViewInfo_.frameCount       = frameCount;
-    endViewInfo_.surfaceDirection = surfaceDirection;
-    endViewInfo_.blocks           = std::move(blocks);
-    endViewInfo_.blockUsage       = std::move(blockUsage);
+    endViewInfo_.success        = success;
+    endViewInfo_.errorMessage   = std::move(errorMessage);
+    endViewInfo_.inputFilePath  = std::move(inputFilePath);
+    endViewInfo_.outputFilePath = std::move(outputFilePath);
+    endViewInfo_.fallbackBlock  = std::move(fallbackBlock);
+    endViewInfo_.frameSize      = std::move(frameSize);
+    endViewInfo_.frameCount     = frameCount;
+    endViewInfo_.targetSurface  = targetSurface;
+    endViewInfo_.blocks         = std::move(blocks);
+    endViewInfo_.blockUsage     = std::move(blockUsage);
 }
 
 void GeneratorOverlayWidget::showProgressView()
@@ -254,7 +254,7 @@ void GeneratorOverlayWidget::onViewBlockUsageClicked()
 
     auto* usageWidget = blockUsageWidget_->blockUsageWidget();
     usageWidget->setBlocks(endViewInfo_.blocks);
-    usageWidget->setSurfaceDirection(endViewInfo_.surfaceDirection);
+    usageWidget->setTargetSurface(endViewInfo_.targetSurface);
     usageWidget->setBlockUsage(endViewInfo_.blockUsage);
 
     blockUsageDialog_->exec();
@@ -266,8 +266,8 @@ QString GeneratorOverlayWidget::makeMarkdownSummary() const
         .arg(EASYTR("Input File Path"))
         .arg(endViewInfo_.inputFilePath);
     const auto surfaceSec       = QStringLiteral("- %1: %2")
-        .arg(EASYTR("Desired Surface"))
-        .arg(getSurfaceDirectionText(endViewInfo_.surfaceDirection));
+        .arg(EASYTR("Target Surface"))
+        .arg(getBlockSurfaceText(endViewInfo_.targetSurface));
     const auto fallbackSec      = QStringLiteral("- %1: %2")
         .arg(EASYTR("Fallback Block"))
         .arg(

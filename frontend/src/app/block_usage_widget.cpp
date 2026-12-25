@@ -12,17 +12,17 @@
 namespace
 {
 
-enum
+enum ColumnIndex
 {
-    COLUMN_ID          = 0,
-    COLUMN_NAME        = 1,
-    COLUMN_COLOR       = 2,
-    COLUMN_USAGE       = 3,
-    COLUMN_COUNT       = 4
+    kIdColumn    = 0,
+    kNameColumn  = 1,
+    kColorColumn = 2,
+    kUsageColumn = 3,
+    kCountColumn = 4
 };
 
-constexpr int ProgramBlockIdRole = Qt::UserRole + 1;
-constexpr int BlockUsageRole     = Qt::UserRole + 2;
+constexpr int kProgramBlockIdRole = Qt::UserRole + 1;
+constexpr int kBlockUsageRole     = Qt::UserRole + 2;
 
 class BlockUsageItem : public QTableWidgetItem
 {
@@ -31,7 +31,7 @@ public:
 
     bool operator<(const QTableWidgetItem &other) const override
     {
-        return data(BlockUsageRole).toULongLong() < other.data(BlockUsageRole).toULongLong();
+        return data(kBlockUsageRole).toULongLong() < other.data(kBlockUsageRole).toULongLong();
     }
 };
 
@@ -48,14 +48,14 @@ BlockUsageWidget::BlockUsageWidget(QWidget* parent)
     : AdaptiveWidget(parent)
 {
     tableWidget_ = new QTableWidget(this);
-    tableWidget_->setColumnCount(COLUMN_COUNT);
+    tableWidget_->setColumnCount(kCountColumn);
     tableWidget_->setEditTriggers(QAbstractItemView::NoEditTriggers);
     tableWidget_->setSelectionMode(QAbstractItemView::NoSelection);
     tableWidget_->verticalHeader()->setVisible(false);
-    tableWidget_->horizontalHeader()->setSectionResizeMode(COLUMN_ID,    QHeaderView::Stretch);
-    tableWidget_->horizontalHeader()->setSectionResizeMode(COLUMN_NAME,  QHeaderView::ResizeToContents);
-    tableWidget_->horizontalHeader()->setSectionResizeMode(COLUMN_COLOR, QHeaderView::ResizeToContents);
-    tableWidget_->horizontalHeader()->setSectionResizeMode(COLUMN_USAGE, QHeaderView::ResizeToContents);
+    tableWidget_->horizontalHeader()->setSectionResizeMode(kIdColumn,    QHeaderView::Stretch);
+    tableWidget_->horizontalHeader()->setSectionResizeMode(kNameColumn,  QHeaderView::ResizeToContents);
+    tableWidget_->horizontalHeader()->setSectionResizeMode(kColorColumn, QHeaderView::ResizeToContents);
+    tableWidget_->horizontalHeader()->setSectionResizeMode(kUsageColumn, QHeaderView::ResizeToContents);
 
     auto* mainLayout = new QVBoxLayout(this);
     mainLayout->setContentsMargins(0, 0, 0, 0);
@@ -75,18 +75,18 @@ const BlockDataMap& BlockUsageWidget::blocks() const
     return blocks_;
 }
 
-void BlockUsageWidget::setSurfaceDirection(SurfaceDirection direction)
+void BlockUsageWidget::setTargetSurface(BlockSurface targetSurface)
 {
-    if (surfaceDirection_ != direction)
+    if (targetSurface_ != targetSurface)
     {
-        surfaceDirection_ = direction;
+        targetSurface_ = targetSurface;
         rebuildTableWidget();
     }
 }
 
-SurfaceDirection BlockUsageWidget::surfaceDirection() const
+BlockSurface BlockUsageWidget::targetSurface() const
 {
-    return surfaceDirection_;
+    return targetSurface_;
 }
 
 void BlockUsageWidget::setBlockUsage(BlockUsageType usage)
@@ -120,18 +120,16 @@ void BlockUsageWidget::sort()
     switch (sortMode_)
     {
         case IdAscendingSortMode:
-            tableWidget_->sortItems(COLUMN_ID, Qt::AscendingOrder);
+            tableWidget_->sortItems(kIdColumn, Qt::AscendingOrder);
             break;
         case IdDescendingSortMode:
-            tableWidget_->sortItems(COLUMN_ID, Qt::DescendingOrder);
+            tableWidget_->sortItems(kIdColumn, Qt::DescendingOrder);
             break;
         case UsageAscendingSortMode:
-            tableWidget_->sortItems(COLUMN_USAGE, Qt::AscendingOrder);
+            tableWidget_->sortItems(kUsageColumn, Qt::AscendingOrder);
             break;
         case UsageDescendingSortMode:
-            tableWidget_->sortItems(COLUMN_USAGE, Qt::DescendingOrder);
-            break;
-        default:
+            tableWidget_->sortItems(kUsageColumn, Qt::DescendingOrder);
             break;
     }
 }
@@ -147,10 +145,10 @@ QString BlockUsageWidget::toMarkdown() const
     for (int row = 0; row < tableWidget_->rowCount(); ++row)
     {
         markdown += QStringLiteral("| %1 | %2 | %3 | %4 |\n")
-            .arg(escapeMarkdownCell(tableWidget_->item(row, COLUMN_ID)->text()))
-            .arg(escapeMarkdownCell(tableWidget_->item(row, COLUMN_NAME)->text()))
-            .arg(escapeMarkdownCell(tableWidget_->item(row, COLUMN_COLOR)->text()))
-            .arg(escapeMarkdownCell(tableWidget_->item(row, COLUMN_USAGE)->text()));
+            .arg(escapeMarkdownCell(tableWidget_->item(row, kIdColumn)->text()))
+            .arg(escapeMarkdownCell(tableWidget_->item(row, kNameColumn)->text()))
+            .arg(escapeMarkdownCell(tableWidget_->item(row, kColorColumn)->text()))
+            .arg(escapeMarkdownCell(tableWidget_->item(row, kUsageColumn)->text()));
     }
 
     return markdown.trimmed();
@@ -164,7 +162,7 @@ void BlockUsageWidget::refreshText()
     const auto& entries = config.blockEntries;
     for (int row = 0; row < tableWidget_->rowCount(); ++row)
     {
-        const auto programId = tableWidget_->item(row, COLUMN_ID)->data(ProgramBlockIdRole).toString().toStdString();
+        const auto programId = tableWidget_->item(row, kIdColumn)->data(kProgramBlockIdRole).toString().toStdString();
         const auto entryIt   = entries.find(programId);
         const auto blockIt   = blocks_.find(std::string_view(programId));
         const auto entry     = (entryIt == entries.end() ? nullptr : &entryIt->second);
@@ -185,7 +183,7 @@ void BlockUsageWidget::refreshText()
         {
             name = id;
         }
-        tableWidget_->item(row, COLUMN_NAME)->setText(name);
+        tableWidget_->item(row, kNameColumn)->setText(name);
     }
 }
 
@@ -206,12 +204,12 @@ void BlockUsageWidget::rebuildTableWidget()
 
         const auto id     = block ? QString::fromStdString(block->id) : QString();
         auto*      idItem = new QTableWidgetItem(id);
-        idItem->setData(ProgramBlockIdRole, QString::fromStdString(programId));
+        idItem->setData(kProgramBlockIdRole, QString::fromStdString(programId));
 
         QIcon blockIcon;
         if (block)
         {
-            const auto textureName = block->surfaceData.get(surfaceDirection_).first;
+            const auto textureName = block->surfaceData.get(targetSurface_).first;
             if (!textureName.empty())
             {
                 const auto texturePath = QStringLiteral("%1/%2")
@@ -242,7 +240,7 @@ void BlockUsageWidget::rebuildTableWidget()
         QIcon   colorIcon;
         if (block)
         {
-            const auto color = block->surfaceData.get(surfaceDirection_).second;
+            const auto color = block->surfaceData.get(targetSurface_).second;
             colorText = QString::fromStdString(color.toHex());
             colorIcon = colorPreviewIcon(color);
         }
@@ -250,12 +248,12 @@ void BlockUsageWidget::rebuildTableWidget()
         colorItem->setIcon(colorIcon);
 
         auto* usageItem = new BlockUsageItem(QString::number(usage));
-        usageItem->setData(BlockUsageRole, static_cast<qulonglong>(usage));
+        usageItem->setData(kBlockUsageRole, static_cast<qulonglong>(usage));
 
-        tableWidget_->setItem(row, COLUMN_ID,    idItem);
-        tableWidget_->setItem(row, COLUMN_NAME,  nameItem);
-        tableWidget_->setItem(row, COLUMN_COLOR, colorItem);
-        tableWidget_->setItem(row, COLUMN_USAGE, usageItem);
+        tableWidget_->setItem(row, kIdColumn,    idItem);
+        tableWidget_->setItem(row, kNameColumn,  nameItem);
+        tableWidget_->setItem(row, kColorColumn, colorItem);
+        tableWidget_->setItem(row, kUsageColumn, usageItem);
         ++row;
     }
 

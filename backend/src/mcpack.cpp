@@ -220,7 +220,7 @@ bool MCPack::pack() const
         removeTempPath();
         return false;
     }
-    iconFile.write(reinterpret_cast<const char*>(DEFAULT_PACK_ICON_PNG), DEFAULT_PACK_ICON_PNG_SIZE);
+    iconFile.write(reinterpret_cast<const char*>(kPackIconPngData), kPackIconpngDataSize);
     iconFile.close();
 
     const std::filesystem::path& functionsRootPath       = contentPath_ / "functions";

@@ -1,8 +1,8 @@
 #include "mcfunction_factory.hpp"
 
-#include <assert.h>    // assert
 #include <limits.h>    // INT_MAX
 #include <stdio.h>     // fprintf, snprintf
+#include <cassert>     // assert
 #include <array>       // std::array
 #include <fstream>     // std::ofstream
 #include <string_view> // std::string_view
@@ -10,8 +10,8 @@
 #include "format_string.hpp"
 #include "frame_pipeline.hpp"
 
-MCFunctionFactory::MCFunctionFactory(const BlockDataMap& blocks, SurfaceDirection desiredSurface)
-    : BaseFactory(blocks, desiredSurface)
+MCFunctionFactory::MCFunctionFactory(const BlockDataMap& blocks, BlockSurface targetSurface)
+    : BaseFactory(blocks, targetSurface)
 {}
 
 BaseFactory::ResultType MCFunctionFactory::generateSingleMCFunction(
@@ -26,7 +26,7 @@ BaseFactory::ResultType MCFunctionFactory::generateDetachMCFunction(
 {
     reinitializeState();
     if (!validatePreconditions(stream, "MCFunctionFactory::generateDetachMCFunction()", numThreads))
-        return FAIL;
+        return Fail;
     assert(stream.frameCount() > 0);
 
     const auto numFrames = stream.frameCount();
@@ -38,7 +38,7 @@ BaseFactory::ResultType MCFunctionFactory::generateDetachMCFunction(
     const bool ok = runFramePipeline<std::pair<MCFunction, BlockUsageMap>>(
         stream,
         numThreads,
-        TASK_WINDOW_SIZE_FACTOR,
+        kTaskWindowSizeFactor,
         "MCFunctionFactory::generateDetachMCFunction()",
         [this](const cv::Mat& frame, std::atomic<bool>& shouldStop) { return processDetachFrame(frame, shouldStop); },
         [this, numFrames](std::size_t current) { return invokeProgressCallback(current, numFrames); },
@@ -58,17 +58,17 @@ BaseFactory::ResultType MCFunctionFactory::generateDetachMCFunction(
     if (!ok)
     {
         if (cancelled)
-            return CANCEL;
+            return Cancel;
         if (errorMessage_.empty())
         {
             errorMessage_ = "MCFunctionFactory::generateDetachMCFunction() Failed to process one or more frames";
             fprintf(stderr, "%s\n", errorMessage_.c_str());
         }
-        return FAIL;
+        return Fail;
     }
 
     outFunctions = std::move(ret);
-    return SUCCESS;
+    return Success;
 }
 
 BaseFactory::ResultType MCFunctionFactory::generateDetachMCFunction(
@@ -77,9 +77,9 @@ BaseFactory::ResultType MCFunctionFactory::generateDetachMCFunction(
 {
     reinitializeState();
     if (!validatePreconditions(stream, "MCFunctionFactory::generateDetachMCFunction()", numThreads))
-        return FAIL;
+        return Fail;
     if (!ensureDirectoryExists(outDirPath, "MCFunctionFactory::generateDetachMCFunction()"))
-        return FAIL;
+        return Fail;
     assert(stream.frameCount() > 0);
 
     const auto numFrames = stream.frameCount();
@@ -89,7 +89,7 @@ BaseFactory::ResultType MCFunctionFactory::generateDetachMCFunction(
     const bool ok = runFramePipeline<std::pair<MCFunction, BlockUsageMap>>(
         stream,
         numThreads,
-        TASK_WINDOW_SIZE_FACTOR,
+        kTaskWindowSizeFactor,
         "MCFunctionFactory::generateDetachMCFunction()",
         [this](const cv::Mat& frame, std::atomic<bool>& shouldStop) { return processDetachFrame(frame, shouldStop); },
         [this, numFrames](std::size_t current) { return invokeProgressCallback(current, numFrames); },
@@ -105,7 +105,7 @@ BaseFactory::ResultType MCFunctionFactory::generateDetachMCFunction(
             std::ofstream file;
             for (std::size_t i = 0; i < mcfunction.size(); ++i)
             {
-                if (i % MAX_COMMAND_COUNT_PER_MCFUNCTION == 0)
+                if (i % kMaxCommandCountPerFunction == 0)
                 {
                     ++subIdx;
                     snprintf(nameBuf, sizeof(nameBuf), "_%zu_%zu.mcfunction", frameIdx, subIdx);
@@ -135,15 +135,15 @@ BaseFactory::ResultType MCFunctionFactory::generateDetachMCFunction(
     if (!ok)
     {
         if (cancelled)
-            return CANCEL;
+            return Cancel;
         if (errorMessage_.empty())
         {
             errorMessage_ = "MCFunctionFactory::generateDetachMCFunction() Failed to process one or more frames";
             fprintf(stderr, "%s\n", errorMessage_.c_str());
         }
-        return FAIL;
+        return Fail;
     }
-    return SUCCESS;
+    return Success;
 }
 
 std::pair<MCFunctionFactory::MCFunction, BaseFactory::BlockUsageMap>
@@ -169,7 +169,7 @@ BaseFactory::ResultType MCFunctionFactory::generateSingleMCFunctionHelper(
     MCFunction&      outFunction)
 {
     if (!validatePreconditions(stream, "MCFunctionFactory::generateSingleMCFunctionHelper()"))
-        return FAIL;
+        return Fail;
     if (stream.frameCount() > INT_MAX)
     {
         errorMessage_ = formatString(
@@ -177,7 +177,7 @@ BaseFactory::ResultType MCFunctionFactory::generateSingleMCFunctionHelper(
             stream.frameCount()
         );
         fprintf(stderr, "%s\n", errorMessage_.c_str());
-        return FAIL;
+        return Fail;
     }
 
     const int n = static_cast<int>(stream.frameCount());
@@ -199,7 +199,7 @@ BaseFactory::ResultType MCFunctionFactory::generateSingleMCFunctionHelper(
         {
             errorMessage_ = "MCFunctionFactory::generateSingleMCFunctionHelper() The frame got from stream is empty";
             fprintf(stderr, "%s\n", errorMessage_.c_str());
-            return FAIL;
+            return Fail;
         }
 
         assert(frame.cols == w && frame.rows == h);
@@ -248,7 +248,7 @@ BaseFactory::ResultType MCFunctionFactory::generateSingleMCFunctionHelper(
                 {
                     ++current;
                     if (invokeProgressCallback(callback, current, total, userdata))
-                        return CANCEL;
+                        return Cancel;
                 }
             }
 
@@ -273,10 +273,10 @@ BaseFactory::ResultType MCFunctionFactory::generateSingleMCFunctionHelper(
         if (callbackPerFrame)
         {
             if (invokeProgressCallback(callback, num + 1, n, userdata))
-                return CANCEL;
+                return Cancel;
         }
     }
 
     outFunction = std::move(mcfunction);
-    return SUCCESS;
+    return Success;
 }

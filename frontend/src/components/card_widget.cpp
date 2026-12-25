@@ -12,7 +12,7 @@ CardWidget::CardWidget(QWidget* parent)
 void CardWidget::refreshColor()
 {
     const auto base   = qApp->palette().color(QPalette::Base);
-    const auto border = ColorSchemeManager::loadedColorScheme() == ColorSchemeManager::COLOR_SCHEME_DARK
+    const auto border = ColorSchemeManager::loadedColorScheme() == ColorSchemeManager::DarkScheme
         ? base.lighter(150) : base.darker(150);
     setStyleSheet(
         QStringLiteral(

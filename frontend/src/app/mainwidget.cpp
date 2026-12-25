@@ -22,15 +22,15 @@ namespace
 {
 
 #ifdef DEV_WIDGET_ENABLED
-    constexpr int DEV_ENTRY_INDEX      = 3;
-    constexpr int SETTINGS_ENTRY_INDEX = 4;
+    constexpr int kDevEntryIndex      = 3;
+    constexpr int kSettingsEntryIndex = 4;
 #else
-    constexpr int SETTINGS_ENTRY_INDEX = 3;
+    constexpr int kSettingsEntryIndex = 3;
 #endif // DEV_WIDGET_ENABLED
 
-constexpr int PIXELART_GEN_ENTRY_INDEX = 0;
-constexpr int BLOCKIMG_GEN_ENTRY_INDEX = 1;
-constexpr int NBT_EDITOR_ENTRY_INDEX   = 2;
+constexpr int kPixelArtEntryIndex   = 0;
+constexpr int kBlockImageEntryIndex = 1;
+constexpr int kNbtEditorEntryIndex  = 2;
 
 } // namespace
 
@@ -116,38 +116,38 @@ MainWidget::MainWidget(QWidget* parent)
 void MainWidget::refreshText()
 {
     setWindowTitle(EASYTR(APP_TITLE));
-    sidebarWidget_->setEntryText(PIXELART_GEN_ENTRY_INDEX, EASYTR("Pixel-Art Generator"));
-    sidebarWidget_->setEntryText(BLOCKIMG_GEN_ENTRY_INDEX, EASYTR("Block Image/Video Generator"));
-    sidebarWidget_->setEntryText(NBT_EDITOR_ENTRY_INDEX, EASYTR("NBT Editor"));
+    sidebarWidget_->setEntryText(kPixelArtEntryIndex, EASYTR("Pixel-Art Generator"));
+    sidebarWidget_->setEntryText(kBlockImageEntryIndex, EASYTR("Block Image/Video Generator"));
+    sidebarWidget_->setEntryText(kNbtEditorEntryIndex, EASYTR("NBT Editor"));
 #ifdef DEV_WIDGET_ENABLED
-    sidebarWidget_->setEntryText(DEV_ENTRY_INDEX, EASYTR("Developer"));
+    sidebarWidget_->setEntryText(kDevEntryIndex, EASYTR("Developer"));
 #endif // DEV_WIDGET_ENABLED
-    sidebarWidget_->setEntryText(SETTINGS_ENTRY_INDEX, EASYTR("Settings"));
-    sidebarWidget_->setEntryToolTip(PIXELART_GEN_ENTRY_INDEX, EASYTR("Pixel-Art Generator"));
-    sidebarWidget_->setEntryToolTip(BLOCKIMG_GEN_ENTRY_INDEX, EASYTR("Block Image/Video Generator"));
-    sidebarWidget_->setEntryToolTip(NBT_EDITOR_ENTRY_INDEX, EASYTR("NBT Editor"));
+    sidebarWidget_->setEntryText(kSettingsEntryIndex, EASYTR("Settings"));
+    sidebarWidget_->setEntryToolTip(kPixelArtEntryIndex, EASYTR("Pixel-Art Generator"));
+    sidebarWidget_->setEntryToolTip(kBlockImageEntryIndex, EASYTR("Block Image/Video Generator"));
+    sidebarWidget_->setEntryToolTip(kNbtEditorEntryIndex, EASYTR("NBT Editor"));
 #ifdef DEV_WIDGET_ENABLED
-    sidebarWidget_->setEntryToolTip(DEV_ENTRY_INDEX, EASYTR("Developer"));
+    sidebarWidget_->setEntryToolTip(kDevEntryIndex, EASYTR("Developer"));
 #endif // DEV_WIDGET_ENABLED
-    sidebarWidget_->setEntryToolTip(SETTINGS_ENTRY_INDEX, EASYTR("Settings"));
+    sidebarWidget_->setEntryToolTip(kSettingsEntryIndex, EASYTR("Settings"));
 }
 
 void MainWidget::refreshColor()
 {
-    if (ColorSchemeManager::loadedColorScheme() == ColorSchemeManager::COLOR_SCHEME_DARK)
+    if (ColorSchemeManager::loadedColorScheme() == ColorSchemeManager::DarkScheme)
     {
         auto palette     = qApp->palette();
         const auto color = palette.brush(QPalette::Window).color().lighter(128);
         palette.setColor(QPalette::ColorRole::Window, color);
         sidebarWidget_->setPalette(palette);
 
-        sidebarWidget_->setEntryIcon(PIXELART_GEN_ENTRY_INDEX, QIcon(QStringLiteral(":/icons/app/pixel_art_generator_light.svg")));
-        sidebarWidget_->setEntryIcon(BLOCKIMG_GEN_ENTRY_INDEX, QIcon(QStringLiteral(":/icons/app/block_image_generator_light.svg")));
-        sidebarWidget_->setEntryIcon(NBT_EDITOR_ENTRY_INDEX, QIcon(QStringLiteral(":/icons/app/nbt_editor_light.svg")));
+        sidebarWidget_->setEntryIcon(kPixelArtEntryIndex, QIcon(QStringLiteral(":/icons/app/pixel_art_generator_light.svg")));
+        sidebarWidget_->setEntryIcon(kBlockImageEntryIndex, QIcon(QStringLiteral(":/icons/app/block_image_generator_light.svg")));
+        sidebarWidget_->setEntryIcon(kNbtEditorEntryIndex, QIcon(QStringLiteral(":/icons/app/nbt_editor_light.svg")));
 #ifdef DEV_WIDGET_ENABLED
-        sidebarWidget_->setEntryIcon(DEV_ENTRY_INDEX, QIcon(QStringLiteral(":/icons/app/dev_light.svg")));
+        sidebarWidget_->setEntryIcon(kDevEntryIndex, QIcon(QStringLiteral(":/icons/app/dev_light.svg")));
 #endif // DEV_WIDGET_ENABLED
-        sidebarWidget_->setEntryIcon(SETTINGS_ENTRY_INDEX, QIcon(QStringLiteral(":/icons/app/settings_light.svg")));
+        sidebarWidget_->setEntryIcon(kSettingsEntryIndex, QIcon(QStringLiteral(":/icons/app/settings_light.svg")));
     }
     else
     {
@@ -156,13 +156,13 @@ void MainWidget::refreshColor()
         palette.setColor(QPalette::ColorRole::Window, color);
         sidebarWidget_->setPalette(palette);
 
-        sidebarWidget_->setEntryIcon(PIXELART_GEN_ENTRY_INDEX, QIcon(QStringLiteral(":/icons/app/pixel_art_generator_dark.svg")));
-        sidebarWidget_->setEntryIcon(BLOCKIMG_GEN_ENTRY_INDEX, QIcon(QStringLiteral(":/icons/app/block_image_generator_dark.svg")));
-        sidebarWidget_->setEntryIcon(NBT_EDITOR_ENTRY_INDEX, QIcon(QStringLiteral(":/icons/app/nbt_editor_dark.svg")));
+        sidebarWidget_->setEntryIcon(kPixelArtEntryIndex, QIcon(QStringLiteral(":/icons/app/pixel_art_generator_dark.svg")));
+        sidebarWidget_->setEntryIcon(kBlockImageEntryIndex, QIcon(QStringLiteral(":/icons/app/block_image_generator_dark.svg")));
+        sidebarWidget_->setEntryIcon(kNbtEditorEntryIndex, QIcon(QStringLiteral(":/icons/app/nbt_editor_dark.svg")));
 #ifdef DEV_WIDGET_ENABLED
-        sidebarWidget_->setEntryIcon(DEV_ENTRY_INDEX, QIcon(QStringLiteral(":/icons/app/dev_dark.svg")));
+        sidebarWidget_->setEntryIcon(kDevEntryIndex, QIcon(QStringLiteral(":/icons/app/dev_dark.svg")));
 #endif // DEV_WIDGET_ENABLED
-        sidebarWidget_->setEntryIcon(SETTINGS_ENTRY_INDEX, QIcon(QStringLiteral(":/icons/app/settings_dark.svg")));
+        sidebarWidget_->setEntryIcon(kSettingsEntryIndex, QIcon(QStringLiteral(":/icons/app/settings_dark.svg")));
     }
 }
 

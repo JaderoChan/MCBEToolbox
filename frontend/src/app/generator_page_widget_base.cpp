@@ -1,6 +1,6 @@
 #include "generator_page_widget_base.h"
 
-#include <assert.h>
+#include <cassert>
 
 #include <qlayout.h>
 #include <qmessagebox.h>
@@ -18,11 +18,11 @@
 namespace
 {
 
-constexpr int START_BUTTON_SIZE   = 64;
-constexpr int START_BUTTON_MARGIN = 16;
-constexpr int START_BUTTON_RADIUS = START_BUTTON_SIZE / 2;
+constexpr int kStartButtonSize   = 64;
+constexpr int kStartButtonMargin = 16;
+constexpr int kStartButtonRadius = kStartButtonSize / 2;
 
-constexpr int IMAGE_MODE_PROGRESS_UPDATE_INTERVAL = 10000;
+constexpr int kImageModeProgressUpdateInterval = 10000;
 
 } // namespace
 
@@ -45,13 +45,13 @@ GeneratorPageWidgetBase::GeneratorPageWidgetBase(Mode mode, QWidget* parent)
     startButton_->setToolButtonStyle(Qt::ToolButtonIconOnly);
     startButton_->setCursor(Qt::PointingHandCursor);
     startButton_->setIcon(style()->standardIcon(QStyle::SP_MediaPlay));
-    startButton_->setFixedSize(START_BUTTON_SIZE, START_BUTTON_SIZE);
-    startButton_->setIconSize(QSize(START_BUTTON_SIZE * 2 / 3, START_BUTTON_SIZE * 2 / 3));
+    startButton_->setFixedSize(kStartButtonSize, kStartButtonSize);
+    startButton_->setIconSize(QSize(kStartButtonSize * 2 / 3, kStartButtonSize * 2 / 3));
     startButton_->setStyleSheet(QStringLiteral(
         "QToolButton { border: none; border-radius: %1px; background-color: palette(highlight); }"
         "QToolButton:hover { background-color: palette(highlight); }"
         "QToolButton:pressed { background-color: palette(dark); }"
-    ).arg(START_BUTTON_RADIUS));
+    ).arg(kStartButtonRadius));
 
     // 覆盖层，用于生成时的进度条显示以及生成结束的信息展示。
     overlayWidget_ = new GeneratorOverlayWidget(this);
@@ -100,7 +100,7 @@ void GeneratorPageWidgetBase::setupGeneratorUi()
     commonOptionWidget_->outputFileSelector_->setMode(static_cast<OutputFileSelector::Mode>(config.outputFileMode));
     commonOptionWidget_->outputFileSelector_->setCustomOutputDirectoryPath(config.customOutputDirectory);
 
-    commonOptionWidget_->setSurfaceDirection(static_cast<SurfaceDirection>(config.desiredSurface));
+    commonOptionWidget_->setTargetSurface(static_cast<BlockSurface>(config.targetSurface));
 
     commonOptionWidget_->fallbackBlockSelector_->setCustomBlocks(dataCache.baseBlocks);
     commonOptionWidget_->fallbackBlockSelector_->setMode(static_cast<FallbackBlockSelector::Mode>(config.fallbackSelectorMode));
@@ -111,7 +111,7 @@ void GeneratorPageWidgetBase::setupGeneratorUi()
     commonOptionWidget_->setMaxFrameCount(config.maxFrameCount);
     commonOptionWidget_->setNumThreads(config.numThreads);
 
-    availableBlockWidget_->reset(dataCache.baseBlocks, static_cast<SurfaceDirection>(config.desiredSurface));
+    availableBlockWidget_->reset(dataCache.baseBlocks, static_cast<BlockSurface>(config.targetSurface));
     availableBlockWidget_->setCheckedBlockAttributes(config.checkedBlockAttributes);
     availableBlockWidget_->setBlockFilterMode(static_cast<BlockAttributeFilterMode>(config.blockFilterMode));
     availableBlockWidget_->setFilterPanelExpanded(config.filterPanelExpanded);
@@ -153,18 +153,18 @@ void GeneratorPageWidgetBase::setupGeneratorUi()
     );
     GENERATOR_CONFIG_CONNECT(
         availableBlockWidget_, &ExtendedBlockListWidget::blockFilterModeChanged,
-        (BlockAttributeFilterMode mode), commonConfigRef().blockFilterMode = mode
+        (BlockAttributeFilterMode mode), commonConfigRef().blockFilterMode = static_cast<int>(mode)
     );
     GENERATOR_CONFIG_CONNECT(
         availableBlockWidget_, &ExtendedBlockListWidget::filterPanelExpandedToggled,
         (bool expanded), commonConfigRef().filterPanelExpanded = expanded
     );
     connect(
-        commonOptionWidget_, &GeneratorCommonOptionWidget::surfaceDirectionChanged,
-        this, [this](SurfaceDirection surfaceDirection)
+        commonOptionWidget_, &GeneratorCommonOptionWidget::targetSurfaceChanged,
+        this, [this](BlockSurface targetSurface)
         {
-            availableBlockWidget_->setSurfaceDirection(surfaceDirection);
-            commonConfigRef().desiredSurface = surfaceDirection;
+            availableBlockWidget_->setTargetSurface(targetSurface);
+            commonConfigRef().targetSurface = static_cast<int>(targetSurface);
             syncConfig();
         }
     );
@@ -193,7 +193,7 @@ void GeneratorPageWidgetBase::startGenerate()
 
     cancelRequested_.store(false, std::memory_order_relaxed);
     progressCounter_.store(0,     std::memory_order_relaxed);
-    progressInterval_ = (mode_ == VideoMode) ? videoProgressUpdateInterval() : IMAGE_MODE_PROGRESS_UPDATE_INTERVAL;
+    progressInterval_ = (mode_ == VideoMode) ? videoProgressUpdateInterval() : kImageModeProgressUpdateInterval;
 
     fallbackBlock_ = commonOptionWidget_->fallbackBlock();
 
@@ -287,7 +287,7 @@ void GeneratorPageWidgetBase::onGenerationFinished(FactoryResult result)
     stream_     = nullptr;
     workThread_ = nullptr;
 
-    if (result.result == BaseFactory::CANCEL)
+    if (result.result == BaseFactory::Cancel)
     {
         // 用户主动取消，无需确认，直接返回选项界面。
         returnToOptionView();
@@ -295,14 +295,14 @@ void GeneratorPageWidgetBase::onGenerationFinished(FactoryResult result)
     }
 
     overlayWidget_->setEndViewInfo(
-        result.result == BaseFactory::SUCCESS,
+        result.result == BaseFactory::Success,
         QString::fromStdString(result.errorMessage),
         commonOptionWidget_->inputFilePath(),
         commonOptionWidget_->outputFilePath(),
         commonOptionWidget_->fallbackBlock(),
         streamFrameSize_,
         streamFrameCount_,
-        commonOptionWidget_->surfaceDirection(),
+        commonOptionWidget_->targetSurface(),
         availableBlockWidget_->selecteds(),
         result.usage
     );
@@ -333,8 +333,8 @@ void GeneratorPageWidgetBase::progressCallback(std::size_t current, std::size_t 
 void GeneratorPageWidgetBase::updateStartButtonGeometry()
 {
     startButton_->move(
-        width()  - START_BUTTON_MARGIN - START_BUTTON_SIZE,
-        height() - START_BUTTON_MARGIN - START_BUTTON_SIZE
+        width()  - kStartButtonMargin - kStartButtonSize,
+        height() - kStartButtonMargin - kStartButtonSize
     );
     startButton_->raise();
 }

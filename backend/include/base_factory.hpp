@@ -38,9 +38,9 @@ public:
 
     enum ResultType
     {
-        SUCCESS,
-        FAIL,
-        CANCEL
+        Success,
+        Fail,
+        Cancel
     };
 
     // =================================================================================================================
@@ -48,18 +48,18 @@ public:
     // =================================================================================================================
 
     // 并行生成任务时，挂起中的任务（已提交但结果尚未被消费）数量的滑动窗口大小相对于线程数的倍率，
-    // 用于限制内存占用。实际窗口大小为 numThreads * TASK_WINDOW_SIZE_FACTOR。
-    static constexpr std::size_t TASK_WINDOW_SIZE_FACTOR = 2;
+    // 用于限制内存占用。实际窗口大小为 numThreads * kTaskWindowSizeFactor。
+    static constexpr std::size_t kTaskWindowSizeFactor = 2;
 
     // =================================================================================================================
     // > Construct/Deconstruct
     // =================================================================================================================
 
     /**
-     * @param blocks         用于各类任务的可用方块集合
-     * @param desiredSurface 指定各类任务所使用的方块面及产物排布方式
+     * @param blocks        用于各类任务的可用方块集合
+     * @param targetSurface 指定各类任务所使用的方块面及产物排布方式
      */
-    BaseFactory(const BlockDataMap& blocks, SurfaceDirection desiredSurface);
+    BaseFactory(const BlockDataMap& blocks, BlockSurface targetSurface);
     virtual ~BaseFactory();
 
     // =================================================================================================================
@@ -67,7 +67,7 @@ public:
     // =================================================================================================================
 
     void setBlocks(const BlockDataMap& blocks);
-    void setDesiredSurface(SurfaceDirection desiredSurface);
+    void setTargetSurface(BlockSurface targetSurface);
     void setFallbackBlock(const BlockDataPair* fallbackBlock) { fallbackBlock_ = fallbackBlock; }
     void setProgressCallback(ProgressCallback callback)       { callback_      = callback;      }
     void setUserData(void* userdata)                          { userdata_      = userdata;      }
@@ -77,7 +77,7 @@ public:
     // =================================================================================================================
 
     const BlockDataMap&  getBlocks()           const          { return blocks_;                 }
-    SurfaceDirection     getDesiredSurface()   const          { return desiredSurface_;         }
+    BlockSurface         getTargetSurface()    const          { return targetSurface_;          }
     const BlockDataPair* getFallbackBlock()    const          { return fallbackBlock_;          }
     ProgressCallback     getProgressCallback() const          { return callback_;               }
     void*                getUserData()         const          { return userdata_;               }
@@ -136,7 +136,7 @@ protected:
     // =================================================================================================================
 
     BlockDataMap         blocks_;
-    SurfaceDirection     desiredSurface_;
+    BlockSurface         targetSurface_;
     const BlockDataPair* fallbackBlock_ = nullptr;
     ProgressCallback     callback_      = nullptr;
     void*                userdata_      = nullptr;

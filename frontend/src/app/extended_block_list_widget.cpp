@@ -15,20 +15,20 @@
 namespace
 {
 
-constexpr BlockAttribute ALL_BLOCK_ATTRIBUTES[] = {
-    BLOCK_ATTRI_IS_INCOMPLETE,
-    BLOCK_ATTRI_IS_TRANSPARENT,
-    BLOCK_ATTRI_IS_LUMINOUS,
-    BLOCK_ATTRI_IS_UNSTABLE,
-    BLOCK_ATTRI_IS_CREATIVE,
-    BLOCK_ATTRI_HAS_GRAVITY,
-    BLOCK_ATTRI_HAS_PATTERN,
-    BLOCK_ATTRI_FLAMMABLE,
-    BLOCK_ATTRI_ENDERMAN_PICKABLE
+constexpr BlockAttribute kAllBlockAttributes[] = {
+    kBlockAttriIsIncomplete,
+    kBlockAttriIsTransparent,
+    kBlockAttriIsLuminous,
+    kBlockAttriIsUnstable,
+    kBlockAttriIsCreative,
+    kBlockAttriHasGravity,
+    kBlockAttriHasPattern,
+    kBlockAttriFlammable,
+    kBlockAttriEndermanPickable
 };
 
-constexpr int FILTER_ATTRIBUTE_COLUMNS      = 3;
-constexpr int FILTER_PANEL_ANIM_DURATION_MS = 200;
+constexpr int kFilterPanelColumns        = 3;
+constexpr int kFilterPanelAnimDurationMs = 200;
 
 } // namespace
 
@@ -58,15 +58,15 @@ ExtendedBlockListWidget::ExtendedBlockListWidget(QWidget* parent)
     // 方块属性可选框。
     auto* attributesLayout = new QGridLayout();
     attributesLayout->setContentsMargins(0, 2, 0, 2);
-    for (std::size_t i = 0; i < std::size(ALL_BLOCK_ATTRIBUTES); ++i)
+    for (std::size_t i = 0; i < std::size(kAllBlockAttributes); ++i)
     {
         auto* checkBox = new QCheckBox(filterPanel_);
-        checkBox->setProperty("blockAttribute", static_cast<int>(ALL_BLOCK_ATTRIBUTES[i]));
+        checkBox->setProperty("blockAttribute", static_cast<int>(kAllBlockAttributes[i]));
         attributeCheckBoxes_.append(checkBox);
         attributesLayout->addWidget(
             checkBox,
-            static_cast<int>(i) / FILTER_ATTRIBUTE_COLUMNS,
-            static_cast<int>(i) % FILTER_ATTRIBUTE_COLUMNS
+            static_cast<int>(i) / kFilterPanelColumns,
+            static_cast<int>(i) % kFilterPanelColumns
         );
 
         connect(
@@ -79,7 +79,7 @@ ExtendedBlockListWidget::ExtendedBlockListWidget(QWidget* parent)
     filterModeLabel_ = new QLabel(filterPanel_);
     filterModeCombo_ = new QComboBox(filterPanel_);
     QT_BAN_WHEEL_FOCUS(filterModeCombo_);
-    for (const auto mode : {BLOCK_ATTRI_FILTER_MODE_CONTAINS_ANY, BLOCK_ATTRI_FILTER_MODE_CONTAINS_ALL})
+    for (const auto mode : {BlockAttributeFilterMode::ContainsAny, BlockAttributeFilterMode::ContainsAll})
         filterModeCombo_->addItem(QString(), static_cast<int>(mode));
 
     // 筛选操作。
@@ -112,7 +112,7 @@ ExtendedBlockListWidget::ExtendedBlockListWidget(QWidget* parent)
 
     // 筛选面板的展开/折叠动画。
     filterPanelAnimation_ = new QVariantAnimation(this);
-    filterPanelAnimation_->setDuration(FILTER_PANEL_ANIM_DURATION_MS);
+    filterPanelAnimation_->setDuration(kFilterPanelAnimDurationMs);
     filterPanelAnimation_->setEasingCurve(QEasingCurve::InOutCubic);
     connect(filterPanelAnimation_, &QVariantAnimation::valueChanged, this, [this](const QVariant& value)
     { filterPanel_->setMaximumHeight(value.toInt()); });
@@ -187,7 +187,7 @@ void ExtendedBlockListWidget::setBlockFilterMode(BlockAttributeFilterMode mode)
 {
     for (int i = 0; i < filterModeCombo_->count(); ++i)
     {
-        if (filterModeCombo_->itemData(i).toInt() == mode)
+        if (filterModeCombo_->itemData(i).toInt() == static_cast<int>(mode))
         {
             if (filterModeCombo_->currentIndex() != i)
             {
@@ -219,7 +219,7 @@ BlockAttributeFilterMode ExtendedBlockListWidget::blockFilterMode() const
         if (filterModeCombo_->currentIndex() == i)
             return static_cast<BlockAttributeFilterMode>(filterModeCombo_->itemData(i).toInt());
     }
-    return BLOCK_ATTRI_FILTER_MODE_CONTAINS_ANY;
+    return BlockAttributeFilterMode::ContainsAny;
 }
 
 void ExtendedBlockListWidget::setFilterPanelExpanded(bool expanded)
@@ -239,14 +239,14 @@ void ExtendedBlockListWidget::setBlocks(BlockDataMap blocks)
     refreshSelectionCountLabel();
 }
 
-void ExtendedBlockListWidget::setSurfaceDirection(SurfaceDirection surfaceDirection)
+void ExtendedBlockListWidget::setTargetSurface(BlockSurface targetSurface)
 {
-    blockListWidget_->setSurfaceDirection(surfaceDirection);
+    blockListWidget_->setTargetSurface(targetSurface);
 }
 
-void ExtendedBlockListWidget::reset(BlockDataMap blocks, SurfaceDirection surfaceDirection)
+void ExtendedBlockListWidget::reset(BlockDataMap blocks, BlockSurface targetSurface)
 {
-    blockListWidget_->reset(blocks, surfaceDirection);
+    blockListWidget_->reset(blocks, targetSurface);
     refreshSelectionCountLabel();
 }
 
@@ -288,7 +288,7 @@ void ExtendedBlockListWidget::refreshText()
 
 BlockAttributes ExtendedBlockListWidget::checkedAttributes() const
 {
-    BlockAttributes attributes = BLOCK_ATTRI_NONE;
+    BlockAttributes attributes = kBlockAttrisNone;
     for (const auto* checkBox : attributeCheckBoxes_)
     {
         if (checkBox->isChecked())

@@ -211,8 +211,6 @@ void OutputFileSelector::refreshUiState()
             customFilePathInputer_->blockSignals(old);
             break;
         }
-        default:
-            break;
     }
 }
 

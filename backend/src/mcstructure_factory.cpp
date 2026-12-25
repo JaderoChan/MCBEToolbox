@@ -1,8 +1,8 @@
 #include "mcstructure_factory.hpp"
 
-#include <assert.h>      // assert
 #include <limits.h>      // INT_MAX
 #include <stdio.h>       // fprintf
+#include <cassert>       // assert
 #include <exception>     // std::exception
 #include <fstream>       // std::ofstream
 #include <string_view>   // std::string_view
@@ -16,9 +16,9 @@
 
 MCStructureFactory::MCStructureFactory(
     const BlockDataMap& blocks,
-    SurfaceDirection    desiredSurface,
+    BlockSurface        targetSurface,
     const Version&      blockFormatVersion)
-    : BaseFactory(blocks, desiredSurface), blockFormatVersion_(blockFormatVersion)
+    : BaseFactory(blocks, targetSurface), blockFormatVersion_(blockFormatVersion)
 {}
 
 BaseFactory::ResultType MCStructureFactory::generateSingleMCStructure(
@@ -34,7 +34,7 @@ BaseFactory::ResultType MCStructureFactory::generateDetachMCStructure(
 {
     reinitializeState();
     if (!validatePreconditions(stream, "MCStructureFactory::generateDetachMCStructure()", numThreads))
-        return FAIL;
+        return Fail;
     assert(stream.frameCount() > 0);
 
     const auto numFrames = stream.frameCount();
@@ -46,7 +46,7 @@ BaseFactory::ResultType MCStructureFactory::generateDetachMCStructure(
     const bool ok = runFramePipeline<std::pair<nbt::Tag, BlockUsageMap>>(
         stream,
         numThreads,
-        TASK_WINDOW_SIZE_FACTOR,
+        kTaskWindowSizeFactor,
         "MCStructureFactory::generateDetachMCStructure()",
         [this](const cv::Mat& frame, std::atomic<bool>& shouldStop) { return processDetachFrame(frame, shouldStop); },
         [this, numFrames](std::size_t current) { return invokeProgressCallback(current, numFrames); },
@@ -71,17 +71,17 @@ BaseFactory::ResultType MCStructureFactory::generateDetachMCStructure(
     if (!ok)
     {
         if (cancelled)
-            return CANCEL;
+            return Cancel;
         if (errorMessage_.empty())
         {
             errorMessage_ = "MCStructureFactory::generateDetachMCStructure() Failed to process one or more frames";
             fprintf(stderr, "%s\n", errorMessage_.c_str());
         }
-        return FAIL;
+        return Fail;
     }
 
     outStructures = std::move(ret);
-    return SUCCESS;
+    return Success;
 }
 
 BaseFactory::ResultType MCStructureFactory::generateDetachMCStructure(
@@ -90,9 +90,9 @@ BaseFactory::ResultType MCStructureFactory::generateDetachMCStructure(
 {
     reinitializeState();
     if (!validatePreconditions(stream, "MCStructureFactory::generateDetachMCStructure()", numThreads))
-        return FAIL;
+        return Fail;
     if (!ensureDirectoryExists(outDirPath, "MCStructureFactory::generateDetachMCStructure()"))
-        return FAIL;
+        return Fail;
     assert(stream.frameCount() > 0);
 
     const auto numFrames = stream.frameCount();
@@ -102,7 +102,7 @@ BaseFactory::ResultType MCStructureFactory::generateDetachMCStructure(
     const bool ok = runFramePipeline<std::pair<nbt::Tag, BlockUsageMap>>(
         stream,
         numThreads,
-        TASK_WINDOW_SIZE_FACTOR,
+        kTaskWindowSizeFactor,
         "MCStructureFactory::generateDetachMCStructure()",
         [this](const cv::Mat& frame, std::atomic<bool>& shouldStop) { return processDetachFrame(frame, shouldStop); },
         [this, numFrames](std::size_t current) { return invokeProgressCallback(current, numFrames); },
@@ -151,15 +151,15 @@ BaseFactory::ResultType MCStructureFactory::generateDetachMCStructure(
     if (!ok)
     {
         if (cancelled)
-            return CANCEL;
+            return Cancel;
         if (errorMessage_.empty())
         {
             errorMessage_ = "MCStructureFactory::generateDetachMCStructure() Failed to process one or more frames";
             fprintf(stderr, "%s\n", errorMessage_.c_str());
         }
-        return FAIL;
+        return Fail;
     }
-    return SUCCESS;
+    return Success;
 }
 
 std::pair<nbt::Tag, BaseFactory::BlockUsageMap>
@@ -185,7 +185,7 @@ BaseFactory::ResultType MCStructureFactory::generateSingleMCStructureHelper(
     nbt::Tag&        outStructure)
 {
     if (!validatePreconditions(stream, "MCStructureFactory::generateSingleMCStructureHelper()"))
-        return FAIL;
+        return Fail;
     if (stream.frameCount() > INT_MAX)
     {
         errorMessage_ = formatString(
@@ -193,40 +193,33 @@ BaseFactory::ResultType MCStructureFactory::generateSingleMCStructureHelper(
             stream.frameCount()
         );
         fprintf(stderr, "%s\n", errorMessage_.c_str());
-        return FAIL;
+        return Fail;
     }
 
     nbt::be::MCStructure mcstructure(1, 1, 1, 1);
     const int n = static_cast<int>(stream.frameCount());
     const int w = stream.frameSize().width;
     const int h = stream.frameSize().height;
-    switch (desiredSurface_)
+    switch (targetSurface_)
     {
-        case SURFACE_DIRECTION_UP:      // Fallthrough
-        case SURFACE_DIRECTION_BOTTOM:
+        case BlockSurface::Up:      // Fallthrough
+        case BlockSurface::Bottom:
             mcstructure.size()[0] = w;
             mcstructure.size()[1] = n;
             mcstructure.size()[2] = h;
             break;
-        case SURFACE_DIRECTION_NORTH:   // Fallthrough
-        case SURFACE_DIRECTION_SOUTH:
+        case BlockSurface::North:   // Fallthrough
+        case BlockSurface::South:
             mcstructure.size()[0] = w;
             mcstructure.size()[1] = h;
             mcstructure.size()[2] = n;
             break;
-        case SURFACE_DIRECTION_EAST:    // Fallthrough
-        case SURFACE_DIRECTION_WEST:
+        case BlockSurface::East:    // Fallthrough
+        case BlockSurface::West:
             mcstructure.size()[0] = n;
             mcstructure.size()[1] = h;
             mcstructure.size()[2] = w;
             break;
-        default:
-            errorMessage_ = formatString(
-                "MCStructureFactory::generateSingleMCStructureHelper() The desired surface ({}) is invalid",
-                static_cast<int>(desiredSurface_)
-            );
-            fprintf(stderr, "%s\n", errorMessage_.c_str());
-            return FAIL;
     }
 
     const int xs = mcstructure.size()[0].getInt();
@@ -252,7 +245,7 @@ BaseFactory::ResultType MCStructureFactory::generateSingleMCStructureHelper(
         {
             errorMessage_ = "MCStructureFactory::generateSingleMCStructureHelper() The frame got from stream is empty";
             fprintf(stderr, "%s\n", errorMessage_.c_str());
-            return FAIL;
+            return Fail;
         }
 
         assert(frame.cols == w && frame.rows == h);
@@ -301,7 +294,7 @@ BaseFactory::ResultType MCStructureFactory::generateSingleMCStructureHelper(
                 {
                     ++current;
                     if (invokeProgressCallback(callback, current, total, userdata))
-                        return CANCEL;
+                        return Cancel;
                 }
             }
         }
@@ -309,7 +302,7 @@ BaseFactory::ResultType MCStructureFactory::generateSingleMCStructureHelper(
         if (callbackPerFrame)
         {
             if (invokeProgressCallback(callback, num + 1, n, userdata))
-                return CANCEL;
+                return Cancel;
         }
     }
 
@@ -326,5 +319,5 @@ BaseFactory::ResultType MCStructureFactory::generateSingleMCStructureHelper(
     }
 
     outStructure = std::move(mcstructure.root);
-    return SUCCESS;
+    return Success;
 }

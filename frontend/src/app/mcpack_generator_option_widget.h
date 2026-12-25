@@ -27,7 +27,7 @@ public:
     /** 设置处理进程的信息用于自动生成包名与包描述。 */
     void setProcessInfoForAutoFill(
         QString inputFilePath, GeneratorCommonOptionWidget::Mode mode, BlockDataPair fallbackBlock,
-        SurfaceDirection surfaceDirection, QSize frameSize, int frameCount = 0);
+        BlockSurface targetSurface, QSize frameSize, int frameCount = 0);
 
     void setPackType(PackType type);
     /** 如果输入的名称不合法则不做任何事。 */
@@ -74,7 +74,7 @@ private:
         QString                           inputFilePath;
         GeneratorCommonOptionWidget::Mode mode;
         BlockDataPair                     fallbackBlock;
-        SurfaceDirection                  surfaceDirection;
+        BlockSurface                      targetSurface;
         QSize                             frameSize;
         int                               frameCount = -1;
     } processInfo_{};

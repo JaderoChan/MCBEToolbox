@@ -27,9 +27,9 @@ ColorSchemeManager::ColorScheme ColorSchemeManager::systemColorScheme()
 
     switch (system)
     {
-        case Qt::ColorScheme::Dark:  return COLOR_SCHEME_DARK;
-        case Qt::ColorScheme::Light: return COLOR_SCHEME_LIGHT;
-        default:                     return FALLBACK_COLOR_SCHEME;
+        case Qt::ColorScheme::Dark:  return DarkScheme;
+        case Qt::ColorScheme::Light: return LightScheme;
+        default:                     return FallbackScheme;
     }
 }
 
@@ -53,7 +53,7 @@ ColorSchemeManager::ColorSchemeManager()
 {
     connect(qApp->styleHints(), &QStyleHints::colorSchemeChanged, this, [this](Qt::ColorScheme)
     {
-        if (colorScheme_ != COLOR_SCHEME_AUTO)
+        if (colorScheme_ != AutoScheme)
             return;
 
         const auto loadedColorScheme = systemColorScheme();
@@ -65,7 +65,7 @@ ColorSchemeManager::ColorSchemeManager()
         }
     });
 
-    colorScheme_       = COLOR_SCHEME_AUTO;
+    colorScheme_       = AutoScheme;
     loadedColorScheme_ = systemColorScheme();
     loadColorScheme();
 }
@@ -75,7 +75,7 @@ void ColorSchemeManager::setColorSchemeImpl(ColorScheme colorScheme)
     if (colorScheme_ != colorScheme)
     {
         colorScheme_ = colorScheme;
-        const auto loadedColorScheme = colorScheme_ == COLOR_SCHEME_AUTO ? systemColorScheme() : colorScheme_;
+        const auto loadedColorScheme = colorScheme_ == AutoScheme ? systemColorScheme() : colorScheme_;
         if (loadedColorScheme_ != loadedColorScheme)
         {
             loadedColorScheme_ = loadedColorScheme;
@@ -91,7 +91,7 @@ void ColorSchemeManager::loadColorScheme()
     auto* hints = qApp->styleHints();
 
     // 跟随系统时必须清除显式覆盖，否则 Qt 会停止追踪系统主题变化。
-    if (colorScheme_ == COLOR_SCHEME_AUTO)
+    if (colorScheme_ == AutoScheme)
     {
         hints->setColorScheme(Qt::ColorScheme::Unknown);
     }
@@ -99,9 +99,9 @@ void ColorSchemeManager::loadColorScheme()
     {
         switch (loadedColorScheme_)
         {
-            case COLOR_SCHEME_DARK:  hints->setColorScheme(Qt::ColorScheme::Dark);  break;
-            case COLOR_SCHEME_LIGHT: hints->setColorScheme(Qt::ColorScheme::Light); break;
-            default:                 return;
+            case AutoScheme:  return;
+            case DarkScheme:  hints->setColorScheme(Qt::ColorScheme::Dark);  break;
+            case LightScheme: hints->setColorScheme(Qt::ColorScheme::Light); break;
         }
     }
 

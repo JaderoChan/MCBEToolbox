@@ -19,10 +19,10 @@ VideoImageOStream::VideoImageOStream(cv::VideoCapture capture, long long maxn, i
 long long VideoImageOStream::frameCount() const
 {
     if (!isOpened())
-        return INVALID_VALUE;
+        return kInvalidValue;
 
     const double count = capture_.get(cv::CAP_PROP_FRAME_COUNT);
-    const long long rawCount = count > 0 ? static_cast<long long>(count) : INVALID_VALUE;
+    const long long rawCount = count > 0 ? static_cast<long long>(count) : kInvalidValue;
 
     if (maxn_ < 0) return rawCount;
     return rawCount < maxn_ ? rawCount : maxn_;
@@ -36,14 +36,14 @@ long long VideoImageOStream::frameIndex() const
 int VideoImageOStream::fps() const
 {
     if (!isOpened())
-        return INVALID_VALUE;
+        return kInvalidValue;
     return static_cast<int>(capture_.get(cv::CAP_PROP_FPS));
 }
 
 int VideoImageOStream::fourcc() const
 {
     if (!isOpened())
-        return INVALID_VALUE;
+        return kInvalidValue;
     return static_cast<int>(capture_.get(cv::CAP_PROP_FOURCC));
 }
 

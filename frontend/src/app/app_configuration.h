@@ -53,7 +53,7 @@ public:
         int            outputFileMode;
         QString        customOutputDirectory;
 
-        int            desiredSurface;
+        int            targetSurface;
 
         int            fallbackSelectorMode;
         QString        selectedCustomBlock;

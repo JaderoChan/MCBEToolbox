@@ -6,27 +6,27 @@ QString getBlockAttributeText(BlockAttribute attribute)
 {
     switch (attribute)
     {
-        case BLOCK_ATTRI_IS_INCOMPLETE:     return EASYTR("Incomplete Block");
-        case BLOCK_ATTRI_IS_TRANSPARENT:    return EASYTR("Transparent Block");
-        case BLOCK_ATTRI_IS_LUMINOUS:       return EASYTR("Luminous Block");
-        case BLOCK_ATTRI_IS_UNSTABLE:       return EASYTR("Unstable Block");
-        case BLOCK_ATTRI_IS_CREATIVE:       return EASYTR("Creative Block");
-        case BLOCK_ATTRI_HAS_GRAVITY:       return EASYTR("Has Gravity");
-        case BLOCK_ATTRI_HAS_PATTERN:       return EASYTR("Has Pattern");
-        case BLOCK_ATTRI_FLAMMABLE:         return EASYTR("Flammable");
-        case BLOCK_ATTRI_ENDERMAN_PICKABLE: return EASYTR("Enderman Pickable");
-        default:                            return EASYTR("Unknown Block Attribute");
+        case kBlockAttriIsIncomplete:     return EASYTR("Incomplete Block");
+        case kBlockAttriIsTransparent:    return EASYTR("Transparent Block");
+        case kBlockAttriIsLuminous:       return EASYTR("Luminous Block");
+        case kBlockAttriIsUnstable:       return EASYTR("Unstable Block");
+        case kBlockAttriIsCreative:       return EASYTR("Creative Block");
+        case kBlockAttriHasGravity:       return EASYTR("Has Gravity");
+        case kBlockAttriHasPattern:       return EASYTR("Has Pattern");
+        case kBlockAttriFlammable:        return EASYTR("Flammable");
+        case kBlockAttriEndermanPickable: return EASYTR("Enderman Pickable");
     }
+    return EASYTR("Unknown Block Attribute");
 }
 
 QString getBlockAttributeFilterModeText(BlockAttributeFilterMode filterMode)
 {
     switch (filterMode)
     {
-        case BLOCK_ATTRI_FILTER_MODE_CONTAINS_ANY: return EASYTR("Contains Any Checked Attribute");
-        case BLOCK_ATTRI_FILTER_MODE_CONTAINS_ALL: return EASYTR("Contains All Checked Attributes");
-        default:                                   return EASYTR("Unknown Filter Mode");
+        case BlockAttributeFilterMode::ContainsAny: return EASYTR("Contains Any Checked Attribute");
+        case BlockAttributeFilterMode::ContainsAll: return EASYTR("Contains All Checked Attributes");
     }
+    return QString();
 }
 
 QString makeBlockAttributesText(BlockAttributes attributes)
@@ -38,30 +38,30 @@ QString makeBlockAttributesText(BlockAttributes attributes)
         getBlockAttributeText(attribute)
 
     QString text;
-    APPEND_ATTRIBUTE_TEXT(BLOCK_ATTRI_IS_INCOMPLETE);
-    APPEND_ATTRIBUTE_TEXT(BLOCK_ATTRI_IS_TRANSPARENT);
-    APPEND_ATTRIBUTE_TEXT(BLOCK_ATTRI_IS_LUMINOUS);
-    APPEND_ATTRIBUTE_TEXT(BLOCK_ATTRI_IS_UNSTABLE);
-    APPEND_ATTRIBUTE_TEXT(BLOCK_ATTRI_IS_CREATIVE);
-    APPEND_ATTRIBUTE_TEXT(BLOCK_ATTRI_HAS_GRAVITY);
-    APPEND_ATTRIBUTE_TEXT(BLOCK_ATTRI_HAS_PATTERN);
-    APPEND_ATTRIBUTE_TEXT(BLOCK_ATTRI_FLAMMABLE);
-    APPEND_ATTRIBUTE_TEXT(BLOCK_ATTRI_ENDERMAN_PICKABLE);
+    APPEND_ATTRIBUTE_TEXT(kBlockAttriIsIncomplete);
+    APPEND_ATTRIBUTE_TEXT(kBlockAttriIsTransparent);
+    APPEND_ATTRIBUTE_TEXT(kBlockAttriIsLuminous);
+    APPEND_ATTRIBUTE_TEXT(kBlockAttriIsUnstable);
+    APPEND_ATTRIBUTE_TEXT(kBlockAttriIsCreative);
+    APPEND_ATTRIBUTE_TEXT(kBlockAttriHasGravity);
+    APPEND_ATTRIBUTE_TEXT(kBlockAttriHasPattern);
+    APPEND_ATTRIBUTE_TEXT(kBlockAttriFlammable);
+    APPEND_ATTRIBUTE_TEXT(kBlockAttriEndermanPickable);
     return text.isEmpty() ? EASYTR("None Block Attributes") : text;
 
 #undef APPEND_ATTRIBUTE_TEXT
 }
 
-QString getSurfaceDirectionText(SurfaceDirection surfaceDirection)
+QString getBlockSurfaceText(BlockSurface surface)
 {
-    switch (surfaceDirection)
+    switch (surface)
     {
-        case SURFACE_DIRECTION_UP:     return EASYTR("Up");
-        case SURFACE_DIRECTION_BOTTOM: return EASYTR("Bottom");
-        case SURFACE_DIRECTION_NORTH:  return EASYTR("North");
-        case SURFACE_DIRECTION_SOUTH:  return EASYTR("South");
-        case SURFACE_DIRECTION_EAST:   return EASYTR("East");
-        case SURFACE_DIRECTION_WEST:   return EASYTR("West");
-        default:                       return QString();
+        case BlockSurface::Up:     return EASYTR("Up");
+        case BlockSurface::Bottom: return EASYTR("Bottom");
+        case BlockSurface::North:  return EASYTR("North");
+        case BlockSurface::South:  return EASYTR("South");
+        case BlockSurface::East:   return EASYTR("East");
+        case BlockSurface::West:   return EASYTR("West");
     }
+    return QString();
 }

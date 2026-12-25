@@ -132,12 +132,12 @@ MCPackGeneratorOptionWidget::MCPackGeneratorOptionWidget(QWidget* parent)
 
 void MCPackGeneratorOptionWidget::setProcessInfoForAutoFill(
     QString inputFilePath, GeneratorCommonOptionWidget::Mode mode, BlockDataPair fallbackBlock,
-    SurfaceDirection surfaceDirection, QSize frameSize, int frameCount)
+    BlockSurface targetSurface, QSize frameSize, int frameCount)
 {
     processInfo_.inputFilePath    = std::move(inputFilePath);
     processInfo_.mode             = mode;
     processInfo_.fallbackBlock    = std::move(fallbackBlock);
-    processInfo_.surfaceDirection = surfaceDirection;
+    processInfo_.targetSurface    = targetSurface;
     processInfo_.frameSize        = std::move(frameSize);
     processInfo_.frameCount       = std::move(frameCount);
 }
@@ -270,9 +270,9 @@ QString MCPackGeneratorOptionWidget::packDescription() const
             .arg(processInfo_.mode == GeneratorCommonOptionWidget::ImageMode
                 ? EASYTR("Single-frame Image Media") : EASYTR("Multi-frame Image Media")
             );
-        const auto surfaceDirectionSec = QStringLiteral("%1: %2")
-            .arg(EASYTR("Desired Surface"))
-            .arg(getSurfaceDirectionText(processInfo_.surfaceDirection));
+        const auto targetSurfaceSec    = QStringLiteral("%1: %2")
+            .arg(EASYTR("Target Surface"))
+            .arg(getBlockSurfaceText(processInfo_.targetSurface));
         const auto fallbackSec         = QStringLiteral("%1: %2")
             .arg(EASYTR("Fallback Block"))
             .arg(
@@ -284,7 +284,7 @@ QString MCPackGeneratorOptionWidget::packDescription() const
             .arg(EASYTR("Frame Size")).arg(processInfo_.frameSize.width()).arg(processInfo_.frameSize.height());
 
         auto description = QStringLiteral("%1! %2; %3; %4; %5; %6")
-            .arg(title).arg(inputFilePathSec).arg(modeSec).arg(surfaceDirectionSec).arg(fallbackSec).arg(frameSizeSec);
+            .arg(title).arg(inputFilePathSec).arg(modeSec).arg(targetSurfaceSec).arg(fallbackSec).arg(frameSizeSec);
 
         if (processInfo_.mode == GeneratorCommonOptionWidget::ImageMode)
         {

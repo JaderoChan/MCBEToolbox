@@ -2,15 +2,14 @@
 
 #include <stdio.h>      // fprintf
 #include <filesystem>   // std::filesystem
-#include <stdexcept>    // std::invalid_argument
 #include <system_error> // std::error_code
 
 #include "color_kd_tree.hpp"
 #include "format_string.hpp"
 #include "image_ostream.hpp"
 
-BaseFactory::BaseFactory(const BlockDataMap& blocks, SurfaceDirection desiredSurface)
-    : blocks_(blocks), desiredSurface_(desiredSurface) , colorKdTree_(new ColorKdTree(blocks, desiredSurface))
+BaseFactory::BaseFactory(const BlockDataMap& blocks, BlockSurface targetSurface)
+    : blocks_(blocks), targetSurface_(targetSurface) , colorKdTree_(new ColorKdTree(blocks, targetSurface))
 {}
 
 BaseFactory::~BaseFactory() = default;
@@ -18,13 +17,13 @@ BaseFactory::~BaseFactory() = default;
 void BaseFactory::setBlocks(const BlockDataMap& blocks)
 {
     blocks_ = blocks;
-    colorKdTree_->rebuild(blocks_, desiredSurface_);
+    colorKdTree_->rebuild(blocks_, targetSurface_);
 }
 
-void BaseFactory::setDesiredSurface(SurfaceDirection desiredSurface)
+void BaseFactory::setTargetSurface(BlockSurface targetSurface)
 {
-    desiredSurface_ = desiredSurface;
-    colorKdTree_->rebuild(blocks_, desiredSurface_);
+    targetSurface_ = targetSurface;
+    colorKdTree_->rebuild(blocks_, targetSurface_);
 }
 
 void BaseFactory::updateBlockUsageMap(BlockUsageMap& blockUsageMap, std::string_view id, std::size_t increment)
@@ -141,40 +140,38 @@ BlockDataPair BaseFactory::retrieveAppropriateBlock(const cv::Vec4b& color)
 std::array<int, 3> BaseFactory::computePosition(int x, int y, int z, int xs, int ys, int zs) const
 {
     std::array<int, 3> ret;
-    switch (desiredSurface_)
+    switch (targetSurface_)
     {
-        case SURFACE_DIRECTION_UP:
+        case BlockSurface::Up:
             ret[0] = xs - x - 1;
             ret[1] = zs - z - 1;
             ret[2] = ys - y - 1;
             break;
-        case SURFACE_DIRECTION_BOTTOM:
+        case BlockSurface::Bottom:
             ret[0] = xs - x - 1;
             ret[1] = z;
             ret[2] = y;
             break;
-        case SURFACE_DIRECTION_NORTH:
+        case BlockSurface::North:
             ret[0] = xs - x - 1;
             ret[1] = ys - y - 1;
             ret[2] = z;
             break;
-        case SURFACE_DIRECTION_SOUTH:
+        case BlockSurface::South:
             ret[0] = x;
             ret[1] = ys - y - 1;
             ret[2] = zs - z - 1;
             break;
-        case SURFACE_DIRECTION_EAST:
+        case BlockSurface::East:
             ret[0] = z;
             ret[1] = ys - y - 1;
             ret[2] = xs - x - 1;
             break;
-        case SURFACE_DIRECTION_WEST:
+        case BlockSurface::West:
             ret[0] = zs - z - 1;
             ret[1] = ys - y - 1;
             ret[2] = x;
             break;
-        default:
-            throw std::invalid_argument("BaseFactory::computePosition() Invalid surface direction");
     }
     return ret;
 }

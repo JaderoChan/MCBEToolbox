@@ -1,11 +1,11 @@
 #include <block_image_factory.hpp>
 
-#include <assert.h>     // assert
-#include <stdio.h>      // fprintf
-#include <atomic>       // std::atomic
+#include <cassert> // assert
+#include <stdio.h> // fprintf
+#include <atomic>  // std::atomic
 
-#include <opencv2/imgproc.hpp>   // cv::cvtColor
-#include <opencv2/videoio.hpp>   // cv::VideoWriter
+#include <opencv2/imgproc.hpp> // cv::cvtColor
+#include <opencv2/videoio.hpp> // cv::VideoWriter
 
 #include <image_utilities.hpp>
 #include "format_string.hpp"
@@ -14,9 +14,9 @@
 
 BlockImageFactory::BlockImageFactory(
     const BlockDataMap&          blocks,
-    SurfaceDirection             desiredSurface,
+    BlockSurface                 targetSurface,
     const std::filesystem::path& texturesDirPath)
-    : BaseFactory(blocks, desiredSurface), texturesDirPath_(texturesDirPath)
+    : BaseFactory(blocks, targetSurface), texturesDirPath_(texturesDirPath)
 {}
 
 BaseFactory::ResultType BlockImageFactory::generateBlockImage(SingleImageOStream& stream, cv::Mat& outImage)
@@ -36,13 +36,13 @@ BaseFactory::ResultType BlockImageFactory::generateBlockVideo(
     reinitializeState();
 
     if (!validatePreconditions(stream, "BlockImageFactory::generateBlockVideo()", numThreads))
-        return FAIL;
+        return Fail;
 
     // 确保输出路径的父目录存在。
     const std::filesystem::path outParentPath =
         outFilePath.has_parent_path() ? outFilePath.parent_path() : std::filesystem::current_path();
     if (!ensureDirectoryExists(outParentPath, "BlockImageFactory::generateBlockVideo()"))
-        return FAIL;
+        return Fail;
 
     int fps = stream.fps();
     fps = fps > 0 ? fps : 25;
@@ -55,17 +55,17 @@ BaseFactory::ResultType BlockImageFactory::generateBlockVideo(
             frameSize.width, frameSize.height
         );
         fprintf(stderr, "%s\n", errorMessage_.c_str());
-        return FAIL;
+        return Fail;
     }
-    if (frameSize.width > VIDEO_FRAME_MAX_WIDTH || frameSize.height > VIDEO_FRAME_MAX_HEIGHT)
+    if (frameSize.width > kMaxVideoFrameWidth || frameSize.height > kMaxVideoFrameHeight)
     {
         errorMessage_ = formatString(
             "BlockImageFactory::generateBlockVideo() The frame size ({} * {}) is too large for block video, "
             "the maximum acceptable size is ({} * {})",
-            frameSize.width, frameSize.height, VIDEO_FRAME_MAX_WIDTH, VIDEO_FRAME_MAX_HEIGHT
+            frameSize.width, frameSize.height, kMaxVideoFrameWidth, kMaxVideoFrameHeight
         );
         fprintf(stderr, "%s\n", errorMessage_.c_str());
-        return FAIL;
+        return Fail;
     }
 
     frameSize *= 16;
@@ -96,7 +96,7 @@ BaseFactory::ResultType BlockImageFactory::generateBlockVideo(
             outFilePath.u8string()
         );
         fprintf(stderr, "%s\n", errorMessage_.c_str());
-        return FAIL;
+        return Fail;
     }
 
     const auto numFrames = stream.frameCount();
@@ -107,7 +107,7 @@ BaseFactory::ResultType BlockImageFactory::generateBlockVideo(
     const bool pipelineOk = runFramePipeline<TaskResult>(
         stream,
         numThreads,
-        TASK_WINDOW_SIZE_FACTOR,
+        kTaskWindowSizeFactor,
         "BlockImageFactory::generateBlockVideo()",
         [this](const cv::Mat& frame, std::atomic<bool>& shouldStop)
         {
@@ -151,13 +151,13 @@ BaseFactory::ResultType BlockImageFactory::generateBlockVideo(
     if (!pipelineOk)
     {
         if (cancelled)
-            return CANCEL;
+            return Cancel;
         if (errorMessage_.empty())
         {
             errorMessage_ = "BlockImageFactory::generateBlockVideo() Failed to process one or more frames";
             fprintf(stderr, "%s\n", errorMessage_.c_str());
         }
-        return FAIL;
+        return Fail;
     }
 
     if (!fs_utils::moveFileReplacing(tempVideoPath, outFilePath))
@@ -167,10 +167,10 @@ BaseFactory::ResultType BlockImageFactory::generateBlockVideo(
             outFilePath.u8string()
         );
         fprintf(stderr, "%s\n", errorMessage_.c_str());
-        return FAIL;
+        return Fail;
     }
 
-    return SUCCESS;
+    return Success;
 }
 
 BaseFactory::ResultType BlockImageFactory::generateBlockImageHelper(
@@ -183,14 +183,14 @@ BaseFactory::ResultType BlockImageFactory::generateBlockImageHelper(
     cv::Mat&         outImage)
 {
     if (!validatePreconditions(stream, "BlockImageFactory::generateBlockImageHelper()"))
-        return FAIL;
+        return Fail;
 
     cv::Mat image = stream.nextFrame();
     if (image.empty())
     {
         errorMessage_ = "BlockImageFactory::generateBlockImageHelper() The frame got from stream is empty";
         fprintf(stderr, "%s\n", errorMessage_.c_str());
-        return FAIL;
+        return Fail;
     }
 
     assert(image.type() == CV_8UC4);
@@ -209,10 +209,10 @@ BaseFactory::ResultType BlockImageFactory::generateBlockImageHelper(
 
             if (block)
             {
-                const auto surface = block->surfaceData.get(desiredSurface_);
-                if (!surface.first.empty())
+                const auto surfaceData = block->surfaceData.get(targetSurface_);
+                if (!surfaceData.first.empty())
                 {
-                    const std::filesystem::path texturePath = createTexturePath(surface.first);
+                    const std::filesystem::path texturePath = createTexturePath(surfaceData.first);
                     const std::string           textureKey  = texturePath.u8string();
 
                     // 如果当前材质还未被加载则将其加载至缓存中。
@@ -228,10 +228,10 @@ BaseFactory::ResultType BlockImageFactory::generateBlockImageHelper(
                             errorMessage_ = formatString(
                                 "BlockImageFactory::generateBlockImageHelper() "
                                 "The block texture '{}' size is not 16*16",
-                                surface.first
+                                surfaceData.first
                             );
                             fprintf(stderr, "%s\n", errorMessage_.c_str());
-                            return FAIL;
+                            return Fail;
                         }
                         texturesCache[textureKey] = texture;
                     }
@@ -253,7 +253,7 @@ BaseFactory::ResultType BlockImageFactory::generateBlockImageHelper(
             {
                 ++current;
                 if (invokeProgressCallback(callback, current, total, userdata))
-                    return CANCEL;
+                    return Cancel;
             }
         }
     }
@@ -261,9 +261,9 @@ BaseFactory::ResultType BlockImageFactory::generateBlockImageHelper(
     if (callbackPerFrame)
     {
         if (invokeProgressCallback(callback, 1, 1, userdata))
-            return CANCEL;
+            return Cancel;
     }
 
     outImage = std::move(ret);
-    return SUCCESS;
+    return Success;
 }

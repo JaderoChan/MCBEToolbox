@@ -8,6 +8,6 @@ const QString& getNoFrameToolButtonStyleSheet()
     static const auto dark  = readFileContent(QStringLiteral(":/stylesheets/noframe_toolbutton_dark.qss"));
     static const auto light = readFileContent(QStringLiteral(":/stylesheets/noframe_toolbutton_light.qss"));
     return
-        ColorSchemeManager::loadedColorScheme() == ColorSchemeManager::COLOR_SCHEME_DARK
+        ColorSchemeManager::loadedColorScheme() == ColorSchemeManager::DarkScheme
         ? dark : light;
 }

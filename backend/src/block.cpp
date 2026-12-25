@@ -1,7 +1,8 @@
 #include <block.hpp>
 
-#include <assert.h> // assert
-#include <fstream>  // std::ifstream
+#include <cassert>   // assert
+#include <fstream>   // std::ifstream
+#include <stdexcept> // std::invalid_argument, std::runtime_error
 
 #include <nlohmann/json.hpp> // nlohmann::*
 
@@ -62,15 +63,15 @@ do {                                                                            
         : UNSET_BLOCK_ATTRIS(attributes, attribute_value);                      \
 } while(0);
 
-    TRY_OVERRIDE_ATTRIBUTE("is_incomplete",     BLOCK_ATTRI_IS_INCOMPLETE);
-    TRY_OVERRIDE_ATTRIBUTE("is_transparent",    BLOCK_ATTRI_IS_TRANSPARENT);
-    TRY_OVERRIDE_ATTRIBUTE("is_luminous",       BLOCK_ATTRI_IS_LUMINOUS);
-    TRY_OVERRIDE_ATTRIBUTE("is_unstable",       BLOCK_ATTRI_IS_UNSTABLE);
-    TRY_OVERRIDE_ATTRIBUTE("is_creative",       BLOCK_ATTRI_IS_CREATIVE);
-    TRY_OVERRIDE_ATTRIBUTE("has_gravity",       BLOCK_ATTRI_HAS_GRAVITY);
-    TRY_OVERRIDE_ATTRIBUTE("has_pattern",       BLOCK_ATTRI_HAS_PATTERN);
-    TRY_OVERRIDE_ATTRIBUTE("flammable",         BLOCK_ATTRI_FLAMMABLE);
-    TRY_OVERRIDE_ATTRIBUTE("enderman_pickable", BLOCK_ATTRI_ENDERMAN_PICKABLE);
+    TRY_OVERRIDE_ATTRIBUTE("is_incomplete",     kBlockAttriIsIncomplete);
+    TRY_OVERRIDE_ATTRIBUTE("is_transparent",    kBlockAttriIsTransparent);
+    TRY_OVERRIDE_ATTRIBUTE("is_luminous",       kBlockAttriIsLuminous);
+    TRY_OVERRIDE_ATTRIBUTE("is_unstable",       kBlockAttriIsUnstable);
+    TRY_OVERRIDE_ATTRIBUTE("is_creative",       kBlockAttriIsCreative);
+    TRY_OVERRIDE_ATTRIBUTE("has_gravity",       kBlockAttriHasGravity);
+    TRY_OVERRIDE_ATTRIBUTE("has_pattern",       kBlockAttriHasPattern);
+    TRY_OVERRIDE_ATTRIBUTE("flammable",         kBlockAttriFlammable);
+    TRY_OVERRIDE_ATTRIBUTE("enderman_pickable", kBlockAttriEndermanPickable);
 
 #undef TRY_OVERRIDE_ATTRIBUTE
 }
@@ -204,8 +205,8 @@ void parseBlockEntriesHelper(std::string_view json, BlockEntryMap& entries)
         else
         {
             // 默认最低版本：1.20.50.7（苍园觉醒版本）。
-            constexpr Version defaultVersion(1, 21, 50, 7);
-            entry.minVersion = defaultVersion;
+            constexpr Version kDefaultVersion(1, 21, 50, 7);
+            entry.minVersion = kDefaultVersion;
         }
 
         // 解析 localization_names 字段。
@@ -337,8 +338,8 @@ void excludeBlocks(
     for (auto it = target.begin(); it != target.end();)
     {
         const BlockAttributes blockAttri = it->second->attributes;
-        if ((filterMode == BLOCK_ATTRI_FILTER_MODE_CONTAINS_ALL && (blockAttri & attributes) == attributes) ||
-            (filterMode == BLOCK_ATTRI_FILTER_MODE_CONTAINS_ANY && (blockAttri & attributes) != 0))
+        if ((filterMode == BlockAttributeFilterMode::ContainsAll && (blockAttri & attributes) == attributes) ||
+            (filterMode == BlockAttributeFilterMode::ContainsAny && (blockAttri & attributes) != 0))
             it = target.erase(it);
         else
             ++it;
@@ -351,8 +352,8 @@ void appendBlocks(
     for (const auto& [id, block] : from)
     {
         const BlockAttributes blockAttri = block->attributes;
-        if ((filterMode == BLOCK_ATTRI_FILTER_MODE_CONTAINS_ALL && (blockAttri & attributes) == attributes) ||
-            (filterMode == BLOCK_ATTRI_FILTER_MODE_CONTAINS_ANY && (blockAttri & attributes) != 0))
+        if ((filterMode == BlockAttributeFilterMode::ContainsAll && (blockAttri & attributes) == attributes) ||
+            (filterMode == BlockAttributeFilterMode::ContainsAny && (blockAttri & attributes) != 0))
             target[id] = block;
     }
 }

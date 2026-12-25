@@ -2,7 +2,6 @@
 
 #include <filesystem>  // std::filesystem::path
 #include <map>         // std::map
-#include <stdexcept>   // std::invalid_argument, std::runtime_error
 #include <string>      // std::string
 #include <string_view> // std::string_view
 #include <utility>     // std::pair
@@ -21,20 +20,20 @@
  */
 enum BlockAttribute : int
 {
-    BLOCK_ATTRI_IS_INCOMPLETE     = 0x00000001, ///< 非完整方块
-    BLOCK_ATTRI_IS_TRANSPARENT    = 0x00000002, ///< 透明/半透明方块
-    BLOCK_ATTRI_IS_LUMINOUS       = 0x00000004, ///< 发光体
-    BLOCK_ATTRI_IS_UNSTABLE       = 0x00000008, ///< 不稳定（会随时间或环境的影响，自发发生变化）
-    BLOCK_ATTRI_IS_CREATIVE       = 0x00000010, ///< 仅创造模式可获得
-    BLOCK_ATTRI_HAS_GRAVITY       = 0x00000020, ///< 具有重力
-    BLOCK_ATTRI_HAS_PATTERN       = 0x00000040, ///< 具有明显花纹/纹理
-    BLOCK_ATTRI_FLAMMABLE         = 0x00000080, ///< 可燃烧
-    BLOCK_ATTRI_ENDERMAN_PICKABLE = 0x00000100  ///< 可被末影人拿起
+    kBlockAttriIsIncomplete     = 0x00000001, ///< 非完整方块
+    kBlockAttriIsTransparent    = 0x00000002, ///< 透明/半透明方块
+    kBlockAttriIsLuminous       = 0x00000004, ///< 发光体
+    kBlockAttriIsUnstable       = 0x00000008, ///< 不稳定（会随时间或环境的影响，自发发生变化）
+    kBlockAttriIsCreative       = 0x00000010, ///< 仅创造模式可获得
+    kBlockAttriHasGravity       = 0x00000020, ///< 具有重力
+    kBlockAttriHasPattern       = 0x00000040, ///< 具有明显花纹/纹理
+    kBlockAttriFlammable        = 0x00000080, ///< 可燃烧
+    kBlockAttriEndermanPickable = 0x00000100  ///< 可被末影人拿起
 };
 
 using BlockAttributes = int;
-constexpr BlockAttributes BLOCK_ATTRI_NONE = 0x00000000; ///< 不包含任何方块属性（可用于筛选 #BlockDataMap）
-constexpr BlockAttributes BLOCK_ATTRI_ALL  = 0xFFFFFFFF; ///< 包含所有方块属性（可用于筛选 #BlockDataMap）
+constexpr BlockAttributes kBlockAttrisNone = 0x00000000; ///< 不包含任何方块属性（可用于筛选 #BlockDataMap）
+constexpr BlockAttributes kBlockAttrisAll  = 0xFFFFFFFF; ///< 包含所有方块属性（可用于筛选 #BlockDataMap）
 
 // 判断 value 是否包含 attris 指定的所有方块属性。
 #define HAS_ALL_BLOCK_ATTRIS(value, attris) !!(attris == (value & attris))
@@ -50,10 +49,10 @@ constexpr BlockAttributes BLOCK_ATTRI_ALL  = 0xFFFFFFFF; ///< 包含所有方块
  *
  * 可用于筛选 #BlockDataMap
  */
-enum BlockAttributeFilterMode : unsigned char
+enum class BlockAttributeFilterMode : unsigned char
 {
-    BLOCK_ATTRI_FILTER_MODE_CONTAINS_ANY, ///> 方块包含给定的任一属性
-    BLOCK_ATTRI_FILTER_MODE_CONTAINS_ALL  ///> 方块包含给定的全部属性
+    ContainsAny, ///> 方块包含给定的任一属性
+    ContainsAll  ///> 方块包含给定的全部属性
 };
 
 // =====================================================================================================================
@@ -61,18 +60,18 @@ enum BlockAttributeFilterMode : unsigned char
 // =====================================================================================================================
 
 /**
- * 面方向
+ * 方块面枚举
  *
  * 可用于指定使用的方块面数据与结构体朝向。
  */
-enum SurfaceDirection : unsigned char
+enum class BlockSurface : unsigned char
 {
-    SURFACE_DIRECTION_UP,     ///< 使用顶面方块材质，结构体朝向为 Y 轴正方向
-    SURFACE_DIRECTION_BOTTOM, ///< 使用底面方块材质，结构体朝向为 Y 轴负方向
-    SURFACE_DIRECTION_NORTH,  ///< 使用侧面方块材质，结构体朝向为 Z 轴负方向
-    SURFACE_DIRECTION_SOUTH,  ///< 使用侧面方块材质，结构体朝向为 Z 轴正方向
-    SURFACE_DIRECTION_EAST,   ///< 使用侧面方块材质，结构体朝向为 X 轴正方向
-    SURFACE_DIRECTION_WEST    ///< 使用侧面方块材质，结构体朝向为 X 轴负方向
+    Up,     ///< 使用顶面方块材质，结构体朝向为 Y 轴正方向
+    Bottom, ///< 使用底面方块材质，结构体朝向为 Y 轴负方向
+    North,  ///< 使用侧面方块材质，结构体朝向为 Z 轴负方向
+    South,  ///< 使用侧面方块材质，结构体朝向为 Z 轴正方向
+    East,   ///< 使用侧面方块材质，结构体朝向为 X 轴正方向
+    West    ///< 使用侧面方块材质，结构体朝向为 X 轴负方向
 };
 
 /**
@@ -87,18 +86,18 @@ struct BlockSurfaceData
 
     BlockSurfaceData() noexcept = default;
 
-    TextureColorPair get(SurfaceDirection desiredSurface) const
+    TextureColorPair get(BlockSurface targetSurface) const
     {
-        switch (desiredSurface)
+        switch (targetSurface)
         {
-            case SURFACE_DIRECTION_UP:     return up;
-            case SURFACE_DIRECTION_BOTTOM: return bottom;
-            case SURFACE_DIRECTION_NORTH:  // Fallthrough
-            case SURFACE_DIRECTION_SOUTH:  // Fallthrough
-            case SURFACE_DIRECTION_EAST:   // Fallthrough
-            case SURFACE_DIRECTION_WEST:   return side;
-            default: throw std::invalid_argument("BlockSurfaceData::get(): invalid surface direction");
+            case BlockSurface::Up:     return up;
+            case BlockSurface::Bottom: return bottom;
+            case BlockSurface::North:  // Fallthrough
+            case BlockSurface::South:  // Fallthrough
+            case BlockSurface::East:   // Fallthrough
+            case BlockSurface::West:   return side;
         }
+        return TextureColorPair{};
     }
 
     TextureColorPair up;
@@ -128,11 +127,11 @@ struct BlockData
 using BlockDataPair = std::pair<std::string_view, const BlockData*>;
 
 /** 空气程序用方块 ID */
-static inline const std::string   AIR_BLOCK_ID{"minecraft:air"};
+static inline const std::string   kAirBlockId{"minecraft:air"};
 /** 空气方块数据（方块各面材质均为空） */
-static inline const BlockData     AIR_BLOCK_DATA{"minecraft:air", 0, BlockSurfaceData()};
+static inline const BlockData     kAirBlockData{"minecraft:air", 0, BlockSurfaceData()};
 /** 空气方块数据对 */
-static inline const BlockDataPair AIR_BLOCK_DATA_PAIR{AIR_BLOCK_ID, &AIR_BLOCK_DATA};
+static inline const BlockDataPair kAirBlockDataPair{kAirBlockId, &kAirBlockData};
 
 /** 方块数据映射 {程序用方块ID : 方块数据} */
 using BlockDataMap  = std::map<std::string_view, const BlockData*>;

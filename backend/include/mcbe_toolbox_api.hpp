@@ -23,7 +23,7 @@ struct GeneratorCommonOption
 {
     bool                          needUpdateBlocks;
     BlockDataMap                  blocks;
-    SurfaceDirection              desiredSurface;
+    BlockSurface                  targetSurface;
     BlockDataPair*                fallbackBlock;
     BaseFactory::ProgressCallback callback;
     void*                         userdata;

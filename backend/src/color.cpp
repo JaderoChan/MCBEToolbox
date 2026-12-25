@@ -1,6 +1,6 @@
 #include <color.hpp>
 
-#include <assert.h>  // assert
+#include <cassert>   // assert
 #include <stdexcept> // std::invalid_argument
 
 static inline int hexCharToInt(char c)

@@ -87,8 +87,8 @@ QValidator* makeTagTypeValidator(nbt::TagType type, QObject* parent = nullptr)
 NbtRowEditor::NbtRowEditor(nbt::TagType type, bool isNamingTag, QWidget* parent)
     : type_(type), isNamingTag_(isNamingTag), AdaptiveWidget(parent)
 {
-    constexpr int EDIT_MIN_WIDTH = 120;
-    constexpr int EDIT_MAX_WIDTH = 600;
+    constexpr int kMinEditWidth = 120;
+    constexpr int kMaxEditWidth = 600;
 
     setAutoFillBackground(true);
     setBackgroundRole(QPalette::Base);
@@ -102,8 +102,8 @@ NbtRowEditor::NbtRowEditor(nbt::TagType type, bool isNamingTag, QWidget* parent)
 
     for (auto* edit : {keyEdit_, valueEdit_})
     {
-        edit->setMinimumWidth(EDIT_MIN_WIDTH);
-        edit->setMaximumWidth(EDIT_MAX_WIDTH);
+        edit->setMinimumWidth(kMinEditWidth);
+        edit->setMaximumWidth(kMaxEditWidth);
         edit->installEventFilter(this);
     }
 
