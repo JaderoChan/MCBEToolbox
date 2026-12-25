@@ -3,6 +3,7 @@
 #include <qlayout.h>
 
 #include <components/tabbed_page_widget.h>
+#include "app_configuration.h"
 #include "block_image_generator_page_widget.h"
 
 BlockImageGeneratorWidget::BlockImageGeneratorWidget(QWidget* parent)
@@ -20,6 +21,13 @@ BlockImageGeneratorWidget::BlockImageGeneratorWidget(QWidget* parent)
     auto* mainLayout = new QVBoxLayout(this);
     mainLayout->setContentsMargins(0, 0, 0, 0);
     mainLayout->addWidget(container_);
+
+    container_->setCurrentIndex(appConfig.mainGroup.blockImagePageIndex);
+    connect(container_, &TabbedPageWidget::currentIndexChanged, this, [](int index)
+    {
+        appConfig.mainGroup.blockImagePageIndex = index;
+        appConfig.save(AppConfiguration::MainGroup);
+    });
 
     refreshText();
     refreshColor();

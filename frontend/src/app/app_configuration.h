@@ -43,6 +43,8 @@ public:
         QString                         mapEditorLastOpenDirectory;
         bool                            sidebarExpanded;
         int                             sidebarCurrentIndex;
+        int                             blockImagePageIndex;
+        int                             pixelArtPageIndex;
     } mainGroup;
 
     struct CommonOptionConfig

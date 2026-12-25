@@ -3,6 +3,7 @@
 #include <qlayout.h>
 
 #include <components/tabbed_page_widget.h>
+#include "app_configuration.h"
 #include "pixel_art_generator_page_widget.h"
 
 PixelArtGeneratorWidget::PixelArtGeneratorWidget(QWidget* parent)
@@ -20,6 +21,13 @@ PixelArtGeneratorWidget::PixelArtGeneratorWidget(QWidget* parent)
     auto* mainLayout = new QVBoxLayout(this);
     mainLayout->setContentsMargins(0, 0, 0, 0);
     mainLayout->addWidget(container_);
+
+    container_->setCurrentIndex(appConfig.mainGroup.pixelArtPageIndex);
+    connect(container_, &TabbedPageWidget::currentIndexChanged, this, [](int index)
+    {
+        appConfig.mainGroup.pixelArtPageIndex = index;
+        appConfig.save(AppConfiguration::MainGroup);
+    });
 
     refreshText();
     refreshColor();
