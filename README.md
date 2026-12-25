@@ -7,7 +7,7 @@
 ![CMake](https://img.shields.io/badge/CMake-3.26%2B-064F8C?logo=cmake&logoColor=white)
 ![Qt](https://img.shields.io/badge/Qt-6.7%2B-41CD52?logo=qt&logoColor=white)
 ![Platform](https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux-lightgrey)
-[![License](https://img.shields.io/badge/license-BSD3Clause-green)](LICENSE)
+[![License](https://img.shields.io/badge/license-MITNC--1.1-blue)](LICENSE)
 
 [[简体中文](README.zh.md) | **English**]
 
@@ -115,7 +115,7 @@ The current design and implementation have some limitations (such as the minimum
 
 ## License
 
-This project is open-sourced under the [BSD 3-Clause License](LICENSE).
+Released under the [MITNC-1.1](LICENSE) license: free to use, modify and distribute, but no scraping or training by certain AI entities.
 
 ## Author
 
