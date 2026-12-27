@@ -52,10 +52,13 @@ FactoryResult generateBlockImage(
     applyBaseFactoryOptions(factory, option);
     factory.setTexturesDirPath(option.textureDirPath);
 
+    // 在输出文件夹下创建临时目录。
     const std::filesystem::path& outFilePath = option.outFilePath;
     const std::filesystem::path& tempDir     = fs_utils::createUniqueHiddenTempDir(outFilePath);
     if (tempDir.empty())
         return {BaseFactory::Fail, {}, "Failed to create a temporary working directory"};
+    const fs_utils::ScopedPathRemover tempDirRemover(tempDir);
+    // 创建临时目录 ASCII-safe 别名。
 #ifdef _WIN32
     std::unique_ptr<fs_utils::AsciiSafeAlias> tempDirAlias = std::make_unique<fs_utils::AsciiSafeAlias>(tempDir);
     if (tempDirAlias->path().empty())
@@ -64,8 +67,8 @@ FactoryResult generateBlockImage(
 #else
     const std::filesystem::path& tempDirRef = tempDir;
 #endif // _WIN32
-    const fs_utils::ScopedPathRemover tempDirRemover(tempDir);
 
+    // 输出文件的临时路径。
     const std::filesystem::path& tempFilePath = tempDirRef / outFilePath.filename();
 
     BaseFactory::ResultType result = BaseFactory::Fail;
@@ -107,6 +110,7 @@ FactoryResult generateBlockImage(
 
     const auto& usage = factory.getBlockUsageMap();
 
+    // 从临时路径移动输出文件至目标路径。
     if (result == BaseFactory::Success && !fs_utils::moveFileReplacing(tempFilePath, outFilePath))
     {
         result  = BaseFactory::Fail;
@@ -261,7 +265,6 @@ FactoryResult generateFucntionPack(
     {
         MCFunctionFactory::MCFunction mcfunction;
         result = factory.generateSingleMCFunction(stream, true, mcfunction);
-        // TODO: 需要做 mcfunction 文件函数最大数量限制。
         if (result != BaseFactory::Success)
         {
             message = factory.getErrorMessage();

@@ -22,10 +22,23 @@ public:
 
     MCFunctionFactory(const BlockDataMap& blocks, BlockSurface targetSurface);
 
+    /** 根据给定输入流生成单个 MCFunction；不考虑 MCFunction 的指令数量上限。 */
     ResultType generateSingleMCFunction(
         ImageOStream& stream, bool callbackPerFrame, MCFunction& outFunction);
+
+    /** 根据给定输入流生成若干个 MCFunction；不考虑 MCFunction 的指令数量上限；每一帧画面对应一个 MCFunction。 */
     ResultType generateDetachMCFunction(
         ImageOStream& stream, int numThreads, std::vector<MCFunction>& outFunctions);
+
+    /**
+     * 根据给定输入流在 \p outDirPath 路径下生成若干个 .mcfunction 文件；
+     * 每个 .mcfunction 文件内的指令数量上限为 #kMaxCommandCountPerFunction。
+     *
+     * 生成的 .mcfunction 文件名结构为 {fileName}_{frameIdx}_{subIdx}.mcfunction，
+     * 其中 {frameIdx} 是帧索引，{subIdx} 是分块索引。
+     *
+     * 对于画面尺寸过大的输入流，每一帧都会对应多个 .mcfunction 文件，它们通过 {subIdx} 进行区分。
+     */
     ResultType generateDetachMCFunction(
         ImageOStream& stream, const std::filesystem::path& outDirPath,
         const std::filesystem::path& fileName, int numThreads = 4);

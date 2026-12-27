@@ -29,10 +29,13 @@ public:
 
     ResultType generateBlockImage(
         SingleImageOStream& stream, cv::Mat& outImage);
+
+    /** 根据给定输入流生成“方块视频”；输出文件位于 \p outFilePath ，文件后缀名为 .mp4。 */
     ResultType generateBlockVideo(
         VideoImageOStream& stream, const std::filesystem::path& outFilePath, int numThreads = 4);
 
 private:
+    /** 便利函数：将 \p path 作为文件名与 #texturesDirPath_ 路径拼接得到完整的材质文件路径。 */
     std::filesystem::path createTexturePath(const std::string& path);
 
     ResultType generateBlockImageHelper(
@@ -45,5 +48,5 @@ private:
         cv::Mat&         outImage);
 
     std::filesystem::path texturesDirPath_;
-    BlockTextureMap       texturesCache_;
+    BlockTextureMap       texturesCache_;   ///< 对已载入的方块材质进行缓存，避免频繁加载磁盘文件造成性能浪费。
 };

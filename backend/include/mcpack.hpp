@@ -13,7 +13,7 @@ class MCPack
 {
 public:
     MCPack(
-        std::filesystem::path filePath,
+        std::filesystem::path filePath, ///< 打包输出的文件路径
         std::string_view      name,
         std::string_view      description,
         std::string_view      nameSpace,

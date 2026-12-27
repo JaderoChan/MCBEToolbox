@@ -22,6 +22,7 @@ std::filesystem::path tryCreateHiddenTempDirIn(
 {
     std::filesystem::path hiddenName(".");
     hiddenName += anchorPath.filename();
+    hiddenName += generateUuid4();
     hiddenName += ".tmp";
     const std::filesystem::path tempPath = parent / hiddenName;
 
@@ -192,14 +193,7 @@ AsciiSafeAlias::AsciiSafeAlias(const std::filesystem::path& originalPath) : orig
     {
         aliasPath_ = candidate;
         ok_        = true;
-        return;
     }
-
-    fprintf(
-        stderr,
-        "fs_utils::AsciiSafeAlias::AsciiSafeAlias() Failed to create an ASCII-safe alias for '%s'\n",
-        originalPath_.u8string().c_str()
-    );
 }
 
 AsciiSafeAlias::~AsciiSafeAlias()

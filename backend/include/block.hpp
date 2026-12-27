@@ -51,8 +51,8 @@ constexpr BlockAttributes kBlockAttrisAll  = 0xFFFFFFFF; ///< 包含所有方块
  */
 enum class BlockAttributeFilterMode : unsigned char
 {
-    ContainsAny, ///> 方块包含给定的任一属性
-    ContainsAll  ///> 方块包含给定的全部属性
+    ContainsAny, ///< 方块包含给定的任一属性
+    ContainsAll  ///< 方块包含给定的全部属性
 };
 
 // =====================================================================================================================

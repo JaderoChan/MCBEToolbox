@@ -92,43 +92,66 @@ protected:
     // > Convenience functions
     // =================================================================================================================
 
-    // 便利函数：更新指定方块用量数据。
+    /**
+     * 便利函数：更新指定方块用量数据； \p id 不存在时会先追加。
+     *
+     * @param id        需要更新的方块 ID。
+     * @param increment 方块用量增量。
+     */
     static void updateBlockUsageMap(BlockUsageMap& blockUsageMap, std::string_view id, std::size_t increment);
 
-    // 便利函数：执行指定回调函数，如果回调函数为 nullptr 则直接返回 false。
-    // 返回 true 时意味着用户请求任务终止。
+    /**
+     * 便利函数：执行指定回调函数，如果回调函数为 nullptr 则直接返回 false。
+     * 返回 true 时意味着用户请求任务终止。
+     */
     static bool invokeProgressCallback(
         ProgressCallback callback, std::size_t current, std::size_t total, void* userdata);
 
-    // 便利函数：更新实例的方块用量数据。
+    /** 便利函数：更新实例的方块用量数据。 */
     void updateBlockUsageMap(std::string_view id, std::size_t increment);
 
-    // 便利函数：调用实例的回调函数，如果回调函数为 nullptr 则直接返回 false。
-    // 返回 true 时意味着用户请求任务终止。
+    /**
+     * 便利函数：调用实例的回调函数，如果回调函数为 nullptr 则直接返回 false。
+     * 返回 true 时意味着用户请求任务终止。
+     */
     bool invokeProgressCallback(std::size_t current, std::size_t total);
 
     // =================================================================================================================
     // > Utilities
     // =================================================================================================================
 
-    // 确保给定目录存在，如果不存在则创建，已存在但不是目录则失败。
-    // 参数 logPrefix 用于打印日志时标记调用者来源。
+    /**
+     * 确保给定目录存在，如果不存在则创建，已存在但不是目录则失败。
+     *
+     * @param logPrefix 日志信息前缀：用于打印日志时标记调用者来源。
+     */
     bool ensureDirectoryExists(const std::filesystem::path& dirPath, const char* logPrefix);
 
     // 校验输入流与工厂状态等前置条件是否合法，校验失败时记录错误信息（见 #getErrorMessage()）并返回 false。
     bool validatePreconditions(const ImageOStream& stream, const char* logPrefix, int numThreads = 1);
 
-    // 判断当前工厂是否已成功配置（可用方块不为空，KD 树已构建等）。
+    /** 判断当前工厂是否已成功配置（可用方块不为空，KD 树已构建等）。 */
     virtual bool isConfigured() const;
 
-    // 重置任务独立的缓存数据/状态（每个任务开始前调用）。
+    /** 重置任务独立的缓存数据/状态（每个任务开始前调用）。 */
     virtual void reinitializeState();
 
-    // 根据给定颜色值查找最合适的方块数据，如果是透明像素则返回 fallbackBlock，
-    // 若不存在则返回无效方块 BlockDataPair("", nullptr)。
+    /**
+     * 根据给定颜色值查找最合适的方块数据，如果是透明像素则返回 fallbackBlock，
+     * 若不存在则返回无效方块 BlockDataPair("", nullptr)。
+     */
     BlockDataPair retrieveAppropriateBlock(const cv::Vec4b& color);
 
-    // 便利函数：计算坐标
+    /**
+     * 便利函数：计算画面像素在结构/函数中的最终坐标。
+     *
+     * @param x  当前像素在画面中的 column。
+     * @param y  当前像素在画面中的 row。
+     * @param z  当前画面的帧索引。
+     * @param xs 当前画面的宽度。
+     * @param ys 当前画面的高度。
+     * @param zs 媒体流的总帧数。
+     */
     std::array<int, 3> computePosition(int x, int y, int z, int xs, int ys, int zs) const;
 
     // =================================================================================================================

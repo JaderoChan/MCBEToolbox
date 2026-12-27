@@ -57,6 +57,8 @@ BaseFactory::ResultType BlockImageFactory::generateBlockVideo(
         fprintf(stderr, "%s\n", errorMessage_.c_str());
         return Fail;
     }
+
+    // 限制输入流的画面尺寸。
     if (frameSize.width > kMaxVideoFrameWidth || frameSize.height > kMaxVideoFrameHeight)
     {
         errorMessage_ = formatString(
@@ -70,6 +72,8 @@ BaseFactory::ResultType BlockImageFactory::generateBlockVideo(
 
     frameSize *= 16;
 
+    // 输出文件实际先存放在临时路径，如果任务正常完成再移动到目标路径下，无论成功与否都会清理临时路径。
+    // 可以防止失败的任务对已存在文件进行覆盖，避免造成损失。
     const std::filesystem::path tempVideoPath =
         outParentPath / fs_utils::pathFromUtf8(fs_utils::generateUuid4() + outFilePath.extension().u8string());
     const fs_utils::ScopedPathRemover tempVideoRemover(tempVideoPath);
@@ -81,6 +85,7 @@ BaseFactory::ResultType BlockImageFactory::generateBlockVideo(
         cv::VideoWriter::fourcc('a', 'v', 'c', '1'),
     };
 
+    // 创建 OpenCV 视频写入器。
     cv::VideoWriter writer;
     for (const int fourcc : fourccCandidates)
     {
@@ -99,16 +104,19 @@ BaseFactory::ResultType BlockImageFactory::generateBlockVideo(
         return Fail;
     }
 
+    // 用于回报任务进度。
     const auto numFrames = stream.frameCount();
 
     using TaskResult = std::pair<cv::Mat, BlockUsageMap>;
 
+    // 任务并行处理管线。
     bool cancelled = false;
     const bool pipelineOk = runFramePipeline<TaskResult>(
         stream,
         numThreads,
         kTaskWindowSizeFactor,
         "BlockImageFactory::generateBlockVideo()",
+        // 每一帧画面的处理函数：生成方块图，再将图片与方块用量信息传给消费函数。
         [this](const cv::Mat& frame, std::atomic<bool>& shouldStop)
         {
             SingleImageOStream imageStream(frame);
@@ -126,6 +134,7 @@ BaseFactory::ResultType BlockImageFactory::generateBlockVideo(
         {
             return invokeProgressCallback(current, numFrames);
         },
+        // 处理结果的消费函数：将图片写入视频文件并更新全局方块用量信息。
         [this, &writer](TaskResult&& result)
         {
             auto& [blockImage, localUsageCount] = result;
@@ -160,6 +169,7 @@ BaseFactory::ResultType BlockImageFactory::generateBlockVideo(
         return Fail;
     }
 
+    // 移动视频文件至目标路径。
     if (!fs_utils::moveFileReplacing(tempVideoPath, outFilePath))
     {
         errorMessage_ = formatString(
@@ -195,6 +205,7 @@ BaseFactory::ResultType BlockImageFactory::generateBlockImageHelper(
 
     assert(image.type() == CV_8UC4);
 
+    // 用于回报任务进度。
     std::size_t current = 0;
     const std::size_t total = static_cast<std::size_t>(image.rows) * static_cast<std::size_t>(image.cols);
 
@@ -205,6 +216,7 @@ BaseFactory::ResultType BlockImageFactory::generateBlockImageHelper(
         for (int col = 0; col < image.cols; ++col)
         {
             const auto color = image.at<cv::Vec4b>(row, col);
+            // 获取与指定颜色最匹配的方块数据。
             auto [id, block] = retrieveAppropriateBlock(color);
 
             if (block)
@@ -218,7 +230,8 @@ BaseFactory::ResultType BlockImageFactory::generateBlockImageHelper(
                     // 如果当前材质还未被加载则将其加载至缓存中。
                     if (texturesCache.find(textureKey) == texturesCache.end())
                     {
-                        cv::Mat texture = imreadUnicode(texturePath, cv::IMREAD_UNCHANGED);
+                        // 此处使用 imread() 而不是 imreadUnicode()。（假定材质文件路径总是 ASCII-safe 的）
+                        cv::Mat texture = imread(texturePath.string(), cv::IMREAD_UNCHANGED);
                         if (!texture.empty())
                             texture = convertColorToBgra(texture);
                         if (texture.empty())

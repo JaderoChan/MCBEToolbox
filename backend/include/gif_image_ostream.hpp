@@ -33,8 +33,8 @@ private:
     long long frameIdx_        = kInvalidValue;
     long long totalFrameCount_ = kInvalidValue;
 
-    int width_  = 0;
-    int height_ = 0;
+    int            width_  = 0;
+    int            height_ = 0;
     unsigned char* pixels_ = nullptr;
     int*           delays_ = nullptr;
 };

@@ -24,7 +24,7 @@ struct Position
     int z = 0;
 };
 
-/** 仅支持图像结构和分文件的视频/GIF结构。 */
+/** 仅支持图像结构和多帧分离的视频/GIF结构。 */
 class AssistFunctionGenerator
 {
 public:

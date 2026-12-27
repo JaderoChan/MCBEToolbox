@@ -58,6 +58,7 @@ void formatStringImpl(std::ostringstream& oss, const std::string& fmt, std::size
 
 } // format_string_impl
 
+/** 简单的格式化字符串函数；使用 {} 作为占位符；通过 {{}} 进行转义。 */
 template <typename... Args>
 std::string formatString(const std::string& fmt, Args&&... args)
 {

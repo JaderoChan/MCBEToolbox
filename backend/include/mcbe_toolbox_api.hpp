@@ -21,7 +21,7 @@
 
 struct GeneratorCommonOption
 {
-    bool                          needUpdateBlocks;
+    bool                          needUpdateBlocks; ///< 为 true 时，工厂会使用 blocks 对耗材方块列表进行更新，否则忽略 blocks。
     BlockDataMap                  blocks;
     BlockSurface                  targetSurface;
     BlockDataPair*                fallbackBlock;
