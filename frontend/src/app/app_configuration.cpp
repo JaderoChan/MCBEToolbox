@@ -298,14 +298,14 @@ void AppConfiguration::reload()
     mainGroup.language            = qsettings
         .value(QStringLiteral("Language"),    LanguageManager::AutoLanguage)
         .value<LanguageManager::Language>();
-    mainGroup.windowGeometry             = qsettings.value(QStringLiteral("WindowGeometry"),             QByteArray()).toByteArray();
-    mainGroup.generatorLastOpenDirectory = qsettings.value(QStringLiteral("GeneratorLastOpenDirectory"), QString()   ).toString();
-    mainGroup.nbtEditorLastOpenDirectory = qsettings.value(QStringLiteral("NbtEditorLastOpenDirectory"), QString()   ).toString();
-    mainGroup.mapEditorLastOpenDirectory = qsettings.value(QStringLiteral("MapEditorLastOpenDirectory"), QString()   ).toString();
-    mainGroup.sidebarExpanded            = qsettings.value(QStringLiteral("SidebarExpanded"),            true        ).toBool();
-    mainGroup.sidebarCurrentIndex        = qsettings.value(QStringLiteral("SidebarCurrentIndex"),        0           ).toInt();
-    mainGroup.blockImagePageIndex        = qsettings.value(QStringLiteral("BlockImagePageIndex"),        0           ).toInt();
-    mainGroup.pixelArtPageIndex          = qsettings.value(QStringLiteral("PixelArtPageIndex"),          0           ).toInt();
+    mainGroup.windowGeometry               = qsettings.value(QStringLiteral("WindowGeometry"),               QByteArray()).toByteArray();
+    mainGroup.generatorLastOpenDirectory   = qsettings.value(QStringLiteral("GeneratorLastOpenDirectory"),   QString()   ).toString();
+    mainGroup.nbtEditorLastOpenDirectory   = qsettings.value(QStringLiteral("NbtEditorLastOpenDirectory"),   QString()   ).toString();
+    mainGroup.worldEditorLastOpenDirectory = qsettings.value(QStringLiteral("WorldEditorLastOpenDirectory"), QString()   ).toString();
+    mainGroup.sidebarExpanded              = qsettings.value(QStringLiteral("SidebarExpanded"),              true        ).toBool();
+    mainGroup.sidebarCurrentIndex          = qsettings.value(QStringLiteral("SidebarCurrentIndex"),          0           ).toInt();
+    mainGroup.blockImagePageIndex          = qsettings.value(QStringLiteral("BlockImagePageIndex"),          0           ).toInt();
+    mainGroup.pixelArtPageIndex            = qsettings.value(QStringLiteral("PixelArtPageIndex"),            0           ).toInt();
 
     {
         QDir().mkpath(APP_CONFIG_DIRPATH);
@@ -355,16 +355,16 @@ void AppConfiguration::save(int groups) const
     if (hasGroup(groups, MainGroup))
     {
         QSettings qsettings;
-        qsettings.setValue(QStringLiteral("ColorScheme"),                mainGroup.colorScheme);
-        qsettings.setValue(QStringLiteral("Language"),                   mainGroup.language);
-        qsettings.setValue(QStringLiteral("WindowGeometry"),             mainGroup.windowGeometry);
-        qsettings.setValue(QStringLiteral("GeneratorLastOpenDirectory"), mainGroup.generatorLastOpenDirectory);
-        qsettings.setValue(QStringLiteral("NbtEditorLastOpenDirectory"), mainGroup.nbtEditorLastOpenDirectory);
-        qsettings.setValue(QStringLiteral("MapEditorLastOpenDirectory"), mainGroup.mapEditorLastOpenDirectory);
-        qsettings.setValue(QStringLiteral("SidebarExpanded"),            mainGroup.sidebarExpanded);
-        qsettings.setValue(QStringLiteral("SidebarCurrentIndex"),        mainGroup.sidebarCurrentIndex);
-        qsettings.setValue(QStringLiteral("BlockImagePageIndex"),        mainGroup.blockImagePageIndex);
-        qsettings.setValue(QStringLiteral("PixelArtPageIndex"),          mainGroup.pixelArtPageIndex);
+        qsettings.setValue(QStringLiteral("ColorScheme"),                  mainGroup.colorScheme);
+        qsettings.setValue(QStringLiteral("Language"),                     mainGroup.language);
+        qsettings.setValue(QStringLiteral("WindowGeometry"),               mainGroup.windowGeometry);
+        qsettings.setValue(QStringLiteral("GeneratorLastOpenDirectory"),   mainGroup.generatorLastOpenDirectory);
+        qsettings.setValue(QStringLiteral("NbtEditorLastOpenDirectory"),   mainGroup.nbtEditorLastOpenDirectory);
+        qsettings.setValue(QStringLiteral("WorldEditorLastOpenDirectory"), mainGroup.worldEditorLastOpenDirectory);
+        qsettings.setValue(QStringLiteral("SidebarExpanded"),              mainGroup.sidebarExpanded);
+        qsettings.setValue(QStringLiteral("SidebarCurrentIndex"),          mainGroup.sidebarCurrentIndex);
+        qsettings.setValue(QStringLiteral("BlockImagePageIndex"),          mainGroup.blockImagePageIndex);
+        qsettings.setValue(QStringLiteral("PixelArtPageIndex"),            mainGroup.pixelArtPageIndex);
     }
 
     if (groups & (BlockImageImageGroup | BlockImageVideoGroup | PixelArtImageGroup | PixelArtVideoGroup))

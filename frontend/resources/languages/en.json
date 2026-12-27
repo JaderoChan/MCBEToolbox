@@ -235,11 +235,11 @@
   "User name:": "User name: ",
   "Password:": "Password: ",
   "Developer": "Developer",
-  "Map Data Dumper": "Map Data Dumper",
-  "Map Directory:": "Map Directory: ",
+  "World Data Dumper": "World Data Dumper",
+  "World Directory:": "World Directory: ",
   "Output Directory:": "Output Directory: ",
-  "Dump Map Data": "Dump Map Data",
-  "Select Map Directory": "Select Map Directory",
+  "Dump World Data": "Dump World Data",
+  "Select World Directory": "Select World Directory",
   "Dump Failed": "Dump Failed",
-  "Failed to dump the map data, please check the map directory and output directory.": "Failed to dump the map data, please check the map directory and output directory."
+  "Failed to dump the world data, please check the world directory and output directory.": "Failed to dump the world data, please check the world directory and output directory."
 }

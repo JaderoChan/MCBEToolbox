@@ -52,9 +52,6 @@ set(HEADERS
     ./components/stylesheet_table.h
     ./components/tabbed_page_widget.h
 
-    ./map_editor/spike/map_data_dumper.h
-    ./map_editor/spike/map_data_dumper_widget.h
-
     ./nbt_editor/nbt_editor_tab_page.h
     ./nbt_editor/nbt_editor_widget.h
     ./nbt_editor/nbt_row_editor.h
@@ -69,6 +66,9 @@ set(HEADERS
     ./utils/file_io.h
     ./utils/format_string.h
     ./utils/qstring_path.h
+
+    ./world_editor/spike/world_data_dumper.h
+    ./world_editor/spike/world_data_dumper_widget.h
 )
 
 # 源文件
@@ -113,9 +113,6 @@ set(SRCS
     ./components/stylesheet_table.cpp
     ./components/tabbed_page_widget.cpp
 
-    ./map_editor/spike/map_data_dumper.cpp
-    ./map_editor/spike/map_data_dumper_widget.cpp
-
     ./nbt_editor/nbt_editor_tab_page.cpp
     ./nbt_editor/nbt_editor_widget.cpp
     ./nbt_editor/nbt_row_editor.cpp
@@ -123,6 +120,9 @@ set(SRCS
     ./nbt_editor/nbt_tree_view.cpp
     ./nbt_editor/nbt_utils.cpp
     ./nbt_editor/snbt_syntax_highlighter.cpp
+
+    ./world_editor/spike/world_data_dumper.cpp
+    ./world_editor/spike/world_data_dumper_widget.cpp
 )
 
 # UI 文件

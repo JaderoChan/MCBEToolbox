@@ -1,4 +1,4 @@
-#include "map_data_dumper.h"
+#include "world_data_dumper.h"
 
 #include <cassert>
 
@@ -89,38 +89,38 @@ std::string getLabelName(const leveldb::Slice& key)
 
 } // namespace
 
-void MapDataDumper::setMapDirectory(QString dir)
+void WorldDataDumper::setWorldDirectory(QString dir)
 {
-    mapDir_ = std::move(dir);
+    worldDir_ = std::move(dir);
 }
 
-void MapDataDumper::setOutputDirectory(QString dir)
+void WorldDataDumper::setOutputDirectory(QString dir)
 {
     outputDir_ = std::move(dir);
 }
 
-bool MapDataDumper::dump()
+bool WorldDataDumper::dump()
 {
-    if (mapDir_.isEmpty() || outputDir_.isEmpty())
+    if (worldDir_.isEmpty() || outputDir_.isEmpty())
     {
-        debugOut(qDebug(), "MapDataDumper::dump(): 'mapDir' or 'outputDir' is empty.");
+        debugOut(qDebug(), "WorldDataDumper::dump(): 'worldDir' or 'outputDir' is empty.");
         return false;
     }
 
-    QDir qdir(mapDir_);
+    QDir qdir(worldDir_);
     if (qdir.dirName() != QStringLiteral("db"))
         qdir = QDir(qdir.filePath("db"));
 
     if (!qdir.exists())
     {
-        debugOut(qDebug(), "MapDataDumper::dump(): 'mapDir' is not exists.");
+        debugOut(qDebug(), "WorldDataDumper::dump(): 'worldDir' is not exists.");
         return false;
     }
 
     const QDir outDir(outputDir_);
     if (!outDir.exists() && !outDir.mkpath(QStringLiteral(".")))
     {
-        debugOut(qDebug(), "MapDataDumper::dump(): Failed to create directory '%1'.", outputDir_);
+        debugOut(qDebug(), "WorldDataDumper::dump(): Failed to create directory '%1'.", outputDir_);
         return false;
     }
 
@@ -132,7 +132,7 @@ bool MapDataDumper::dump()
     {
         debugOut(
             qDebug(),
-            "MapDataDumper::dump(): Failed to open the LevelDB '%1'.",
+            "WorldDataDumper::dump(): Failed to open the LevelDB '%1'.",
             QString::fromStdString(status.ToString())
         );
         return false;
@@ -160,7 +160,7 @@ bool MapDataDumper::dump()
                 {
                     debugOut(
                         qDebug(),
-                        "MapDataDumper::dump(): Failed to write SNBT to file '%1', error: '%2'.",
+                        "WorldDataDumper::dump(): Failed to write SNBT to file '%1', error: '%2'.",
                         snbtFilePath, e.what()
                     );
                 }
@@ -170,7 +170,7 @@ bool MapDataDumper::dump()
         {
             debugOut(
                 qDebug(),
-                "MapDataDumper::dump(): Failed to dump data to file '%1', error: '%2'.",
+                "WorldDataDumper::dump(): Failed to dump data to file '%1', error: '%2'.",
                 outFilePath, e.what()
             );
         }

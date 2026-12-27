@@ -40,7 +40,7 @@ public:
         QByteArray                      windowGeometry;
         QString                         generatorLastOpenDirectory;
         QString                         nbtEditorLastOpenDirectory;
-        QString                         mapEditorLastOpenDirectory;
+        QString                         worldEditorLastOpenDirectory;
         bool                            sidebarExpanded;
         int                             sidebarCurrentIndex;
         int                             blockImagePageIndex;

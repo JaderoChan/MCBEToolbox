@@ -1,4 +1,4 @@
-#include "map_data_dumper_widget.h"
+#include "world_data_dumper_widget.h"
 
 #include <qfiledialog.h>
 #include <qlabel.h>
@@ -9,9 +9,9 @@
 #include <qtoolbutton.h>
 
 #include <app/app_configuration.h>
-#include "map_data_dumper.h"
+#include "world_data_dumper.h"
 
-MapDataDumperWidget::MapDataDumperWidget(QWidget* parent)
+WorldDataDumperWidget::WorldDataDumperWidget(QWidget* parent)
     : CardWidget(parent)
 {
     titleLabel_    = new QLabel(this);
@@ -19,9 +19,9 @@ MapDataDumperWidget::MapDataDumperWidget(QWidget* parent)
     titleFont.setBold(true);
     titleLabel_->setFont(titleFont);
 
-    mapDirLabel_    = new QLabel(this);
-    mapDirInputer_  = new QLineEdit(this);
-    mapDirSelector_ = new QToolButton(this);
+    worldDirLabel_    = new QLabel(this);
+    worldDirInputer_  = new QLineEdit(this);
+    worldDirSelector_ = new QToolButton(this);
 
     outDirLabel_    = new QLabel(this);
     outDirInputer_  = new QLineEdit(this);
@@ -29,10 +29,10 @@ MapDataDumperWidget::MapDataDumperWidget(QWidget* parent)
 
     dumpButton_ = new QPushButton(this);
 
-    auto* mapDirLayout = new QHBoxLayout();
-    mapDirLayout->setContentsMargins(0, 0, 0, 0);
-    mapDirLayout->addWidget(mapDirInputer_);
-    mapDirLayout->addWidget(mapDirSelector_);
+    auto* worldDirLayout = new QHBoxLayout();
+    worldDirLayout->setContentsMargins(0, 0, 0, 0);
+    worldDirLayout->addWidget(worldDirInputer_);
+    worldDirLayout->addWidget(worldDirSelector_);
 
     auto* outDirLayout = new QHBoxLayout();
     outDirLayout->setContentsMargins(0, 0, 0, 0);
@@ -42,8 +42,8 @@ MapDataDumperWidget::MapDataDumperWidget(QWidget* parent)
     auto* gridLayout = new QGridLayout();
     gridLayout->setHorizontalSpacing(8);
     gridLayout->setVerticalSpacing(12);
-    gridLayout->addWidget(mapDirLabel_, 0, 0);
-    gridLayout->addLayout(mapDirLayout, 0, 1);
+    gridLayout->addWidget(worldDirLabel_, 0, 0);
+    gridLayout->addLayout(worldDirLayout, 0, 1);
     gridLayout->addWidget(outDirLabel_, 1, 0);
     gridLayout->addLayout(outDirLayout, 1, 1);
     gridLayout->setColumnStretch(0, 0);
@@ -56,17 +56,17 @@ MapDataDumperWidget::MapDataDumperWidget(QWidget* parent)
     mainLayout->addLayout(gridLayout);
     mainLayout->addWidget(dumpButton_, 0, Qt::AlignRight);
 
-    connect(mapDirSelector_, &QToolButton::clicked, this, [this]()
+    connect(worldDirSelector_, &QToolButton::clicked, this, [this]()
     {
         const auto dirPath = QFileDialog::getExistingDirectory(
             this,
-            EASYTR("Select Map Directory"),
-            appConfig.mainGroup.mapEditorLastOpenDirectory
+            EASYTR("Select World Directory"),
+            appConfig.mainGroup.worldEditorLastOpenDirectory
         );
         if (!dirPath.isEmpty())
         {
-            mapDirInputer_->setText(dirPath);
-            appConfig.mainGroup.mapEditorLastOpenDirectory = QFileInfo(dirPath).dir().path();
+            worldDirInputer_->setText(dirPath);
+            appConfig.mainGroup.worldEditorLastOpenDirectory = QFileInfo(dirPath).dir().path();
             appConfig.save(AppConfiguration::MainGroup);
         }
     });
@@ -80,33 +80,33 @@ MapDataDumperWidget::MapDataDumperWidget(QWidget* parent)
         if (!path.isEmpty())
             outDirInputer_->setText(path);
     });
-    connect(dumpButton_, &QPushButton::clicked, this, &MapDataDumperWidget::onDumpButtonClicked);
+    connect(dumpButton_, &QPushButton::clicked, this, &WorldDataDumperWidget::onDumpButtonClicked);
 
     refreshText();
 }
 
-void MapDataDumperWidget::refreshText()
+void WorldDataDumperWidget::refreshText()
 {
-    titleLabel_->setText(EASYTR("Map Data Dumper"));
-    mapDirLabel_->setText(EASYTR("Map Directory:"));
+    titleLabel_->setText(EASYTR("World Data Dumper"));
+    worldDirLabel_->setText(EASYTR("World Directory:"));
     outDirLabel_->setText(EASYTR("Output Directory:"));
-    mapDirInputer_->setPlaceholderText(EASYTR("Please input the directory path"));
+    worldDirInputer_->setPlaceholderText(EASYTR("Please input the directory path"));
     outDirInputer_->setPlaceholderText(EASYTR("Please input the directory path"));
-    mapDirSelector_->setText(QStringLiteral("..."));
+    worldDirSelector_->setText(QStringLiteral("..."));
     outDirSelector_->setText(QStringLiteral("..."));
-    dumpButton_->setText(EASYTR("Dump Map Data"));
+    dumpButton_->setText(EASYTR("Dump World Data"));
 }
 
-void MapDataDumperWidget::onDumpButtonClicked()
+void WorldDataDumperWidget::onDumpButtonClicked()
 {
-    MapDataDumper dumper;
-    dumper.setMapDirectory(mapDirInputer_->text().trimmed());
+    WorldDataDumper dumper;
+    dumper.setWorldDirectory(worldDirInputer_->text().trimmed());
     dumper.setOutputDirectory(outDirInputer_->text().trimmed());
     if (!dumper.dump())
     {
         QMessageBox(
             QMessageBox::Warning, EASYTR("Dump Failed"),
-            EASYTR("Failed to dump the map data, please check the map directory and output directory."),
+            EASYTR("Failed to dump the world data, please check the world directory and output directory."),
             QMessageBox::Close, this
         ).exec();
     }

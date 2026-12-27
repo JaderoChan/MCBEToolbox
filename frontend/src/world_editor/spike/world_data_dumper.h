@@ -3,10 +3,10 @@
 #include <qstring.h>
 
 /** 一个简易小工具，能够提取 LevelDB 中的地图数据，用于研究 LevelDB 的使用并验证工作流的通路。 */
-class MapDataDumper
+class WorldDataDumper
 {
 public:
-    void setMapDirectory(QString dir);
+    void setWorldDirectory(QString dir);
     void setOutputDirectory(QString dir);
 
     /**
@@ -19,6 +19,6 @@ public:
     bool dump();
 
 private:
-    QString mapDir_;
+    QString worldDir_;
     QString outputDir_;
 };

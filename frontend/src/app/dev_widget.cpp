@@ -3,18 +3,18 @@
 #include <qlayout.h>
 #include <qscrollarea.h>
 
-#include <map_editor/spike/map_data_dumper_widget.h>
+#include <world_editor/spike/world_data_dumper_widget.h>
 
 DevWidget::DevWidget(QWidget* parent)
     : AdaptiveWidget(parent)
 {
-    auto* mapDataDumperWidget = new MapDataDumperWidget(this);
+    auto* worldDataDumperWidget = new WorldDataDumperWidget(this);
 
     auto* contentWidget = new QWidget;
     auto* contentLayout = new QVBoxLayout(contentWidget);
     contentLayout->setContentsMargins(24, 24, 24, 24);
     contentLayout->setSpacing(16);
-    contentLayout->addWidget(mapDataDumperWidget);
+    contentLayout->addWidget(worldDataDumperWidget);
     contentLayout->addStretch();
 
     auto* scrollArea = new QScrollArea(this);
